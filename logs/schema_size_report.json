@@ -1,0 +1,496 @@
+{
+  "tool_count": 27,
+  "converted_declaration_count": 27,
+  "conversion_error_count": 0,
+  "total_raw_schema_characters": 456676,
+  "total_converted_declaration_characters": 550038,
+  "largest_tools": [
+    {
+      "mcp_tool": "query-trends",
+      "gemini_function": "query_trends",
+      "raw_schema_characters": 53556,
+      "tool_description_characters": 14830,
+      "converted_declaration_characters": 65768,
+      "converted_parameter_characters": 50039,
+      "raw_schema_stats": {
+        "properties": 392,
+        "description_count": 92,
+        "description_characters": 16528,
+        "enum_values": 733,
+        "array_nodes": 30,
+        "object_nodes": 129,
+        "max_depth": 21
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-trends-actors",
+      "gemini_function": "query_trends_actors",
+      "raw_schema_characters": 55068,
+      "tool_description_characters": 2350,
+      "converted_declaration_characters": 53747,
+      "converted_parameter_characters": 51299,
+      "raw_schema_stats": {
+        "properties": 401,
+        "description_count": 100,
+        "description_characters": 17270,
+        "enum_values": 735,
+        "array_nodes": 31,
+        "object_nodes": 130,
+        "max_depth": 23
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-funnel",
+      "gemini_function": "query_funnel",
+      "raw_schema_characters": 41607,
+      "tool_description_characters": 12430,
+      "converted_declaration_characters": 49770,
+      "converted_parameter_characters": 36561,
+      "raw_schema_stats": {
+        "properties": 345,
+        "description_count": 75,
+        "description_characters": 11215,
+        "enum_values": 526,
+        "array_nodes": 29,
+        "object_nodes": 126,
+        "max_depth": 21
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "execute-sql",
+      "gemini_function": "execute_sql",
+      "raw_schema_characters": 3384,
+      "tool_description_characters": 44506,
+      "converted_declaration_characters": 48395,
+      "converted_parameter_characters": 3175,
+      "raw_schema_stats": {
+        "properties": 16,
+        "description_count": 9,
+        "description_characters": 2340,
+        "enum_values": 0,
+        "array_nodes": 1,
+        "object_nodes": 4,
+        "max_depth": 13
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-funnel-actors",
+      "gemini_function": "query_funnel_actors",
+      "raw_schema_characters": 43766,
+      "tool_description_characters": 3346,
+      "converted_declaration_characters": 41935,
+      "converted_parameter_characters": 38468,
+      "raw_schema_stats": {
+        "properties": 354,
+        "description_count": 83,
+        "description_characters": 12578,
+        "enum_values": 526,
+        "array_nodes": 30,
+        "object_nodes": 127,
+        "max_depth": 23
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-retention",
+      "gemini_function": "query_retention",
+      "raw_schema_characters": 36022,
+      "tool_description_characters": 5902,
+      "converted_declaration_characters": 37833,
+      "converted_parameter_characters": 31534,
+      "raw_schema_stats": {
+        "properties": 325,
+        "description_count": 68,
+        "description_characters": 7631,
+        "enum_values": 503,
+        "array_nodes": 27,
+        "object_nodes": 123,
+        "max_depth": 18
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-stickiness",
+      "gemini_function": "query_stickiness",
+      "raw_schema_characters": 29779,
+      "tool_description_characters": 8487,
+      "converted_declaration_characters": 36364,
+      "converted_parameter_characters": 27377,
+      "raw_schema_stats": {
+        "properties": 232,
+        "description_count": 59,
+        "description_characters": 7522,
+        "enum_values": 463,
+        "array_nodes": 19,
+        "object_nodes": 79,
+        "max_depth": 18
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-retention-actors",
+      "gemini_function": "query_retention_actors",
+      "raw_schema_characters": 37038,
+      "tool_description_characters": 3248,
+      "converted_declaration_characters": 35653,
+      "converted_parameter_characters": 32313,
+      "raw_schema_stats": {
+        "properties": 330,
+        "description_count": 72,
+        "description_characters": 8140,
+        "enum_values": 503,
+        "array_nodes": 27,
+        "object_nodes": 124,
+        "max_depth": 20
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-stickiness-actors",
+      "gemini_function": "query_stickiness_actors",
+      "raw_schema_characters": 31197,
+      "tool_description_characters": 2315,
+      "converted_declaration_characters": 30906,
+      "converted_parameter_characters": 28503,
+      "raw_schema_stats": {
+        "properties": 239,
+        "description_count": 65,
+        "description_characters": 8257,
+        "enum_values": 465,
+        "array_nodes": 19,
+        "object_nodes": 80,
+        "max_depth": 20
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-lifecycle",
+      "gemini_function": "query_lifecycle",
+      "raw_schema_characters": 26084,
+      "tool_description_characters": 7375,
+      "converted_declaration_characters": 30887,
+      "converted_parameter_characters": 23156,
+      "raw_schema_stats": {
+        "properties": 214,
+        "description_count": 56,
+        "description_characters": 6486,
+        "enum_values": 377,
+        "array_nodes": 20,
+        "object_nodes": 77,
+        "max_depth": 18
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-paths",
+      "gemini_function": "query_paths",
+      "raw_schema_characters": 21528,
+      "tool_description_characters": 8848,
+      "converted_declaration_characters": 29315,
+      "converted_parameter_characters": 19994,
+      "raw_schema_stats": {
+        "properties": 122,
+        "description_count": 62,
+        "description_characters": 9373,
+        "enum_values": 253,
+        "array_nodes": 14,
+        "object_nodes": 32,
+        "max_depth": 18
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-lifecycle-actors",
+      "gemini_function": "query_lifecycle_actors",
+      "raw_schema_characters": 27206,
+      "tool_description_characters": 2471,
+      "converted_declaration_characters": 26662,
+      "converted_parameter_characters": 24096,
+      "raw_schema_stats": {
+        "properties": 220,
+        "description_count": 61,
+        "description_characters": 7051,
+        "enum_values": 381,
+        "array_nodes": 20,
+        "object_nodes": 78,
+        "max_depth": 20
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "query-paths-actors",
+      "gemini_function": "query_paths_actors",
+      "raw_schema_characters": 22351,
+      "tool_description_characters": 2840,
+      "converted_declaration_characters": 23557,
+      "converted_parameter_characters": 20620,
+      "raw_schema_stats": {
+        "properties": 127,
+        "description_count": 66,
+        "description_characters": 9720,
+        "enum_values": 253,
+        "array_nodes": 14,
+        "object_nodes": 33,
+        "max_depth": 20
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "explain-chart",
+      "gemini_function": "explain_chart",
+      "raw_schema_characters": 4889,
+      "tool_description_characters": 2427,
+      "converted_declaration_characters": 6889,
+      "converted_parameter_characters": 4397,
+      "raw_schema_stats": {
+        "properties": 20,
+        "description_count": 20,
+        "description_characters": 3172,
+        "enum_values": 3,
+        "array_nodes": 2,
+        "object_nodes": 3,
+        "max_depth": 10
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insights-list",
+      "gemini_function": "insights_list",
+      "raw_schema_characters": 4047,
+      "tool_description_characters": 422,
+      "converted_declaration_characters": 4524,
+      "converted_parameter_characters": 4047,
+      "raw_schema_stats": {
+        "properties": 24,
+        "description_count": 23,
+        "description_characters": 2749,
+        "enum_values": 10,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 4
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "read-data-schema",
+      "gemini_function": "read_data_schema",
+      "raw_schema_characters": 3296,
+      "tool_description_characters": 1039,
+      "converted_declaration_characters": 4010,
+      "converted_parameter_characters": 2899,
+      "raw_schema_stats": {
+        "properties": 22,
+        "description_count": 15,
+        "description_characters": 1257,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 8,
+        "max_depth": 7
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insight-trust-check",
+      "gemini_function": "insight_trust_check",
+      "raw_schema_characters": 1382,
+      "tool_description_characters": 1865,
+      "converted_declaration_characters": 3286,
+      "converted_parameter_characters": 1356,
+      "raw_schema_stats": {
+        "properties": 6,
+        "description_count": 5,
+        "description_characters": 949,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 2,
+        "max_depth": 5
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insight-query",
+      "gemini_function": "insight_query",
+      "raw_schema_characters": 2555,
+      "tool_description_characters": 761,
+      "converted_declaration_characters": 3261,
+      "converted_parameter_characters": 2445,
+      "raw_schema_stats": {
+        "properties": 7,
+        "description_count": 7,
+        "description_characters": 1851,
+        "enum_values": 2,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 6
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "elements-stats-retrieve",
+      "gemini_function": "elements_stats_retrieve",
+      "raw_schema_characters": 2259,
+      "tool_description_characters": 587,
+      "converted_declaration_characters": 2915,
+      "converted_parameter_characters": 2259,
+      "raw_schema_stats": {
+        "properties": 14,
+        "description_count": 12,
+        "description_characters": 1565,
+        "enum_values": 0,
+        "array_nodes": 1,
+        "object_nodes": 2,
+        "max_depth": 4
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insight-get",
+      "gemini_function": "insight_get",
+      "raw_schema_characters": 2385,
+      "tool_description_characters": 388,
+      "converted_declaration_characters": 2738,
+      "converted_parameter_characters": 2297,
+      "raw_schema_stats": {
+        "properties": 7,
+        "description_count": 7,
+        "description_characters": 1743,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 6
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "events-retention-get",
+      "gemini_function": "events_retention_get",
+      "raw_schema_characters": 785,
+      "tool_description_characters": 1304,
+      "converted_declaration_characters": 2157,
+      "converted_parameter_characters": 785,
+      "raw_schema_stats": {
+        "properties": 3,
+        "description_count": 3,
+        "description_characters": 577,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insights-trending-retrieve",
+      "gemini_function": "insights_trending_retrieve",
+      "raw_schema_characters": 1442,
+      "tool_description_characters": 409,
+      "converted_declaration_characters": 1919,
+      "converted_parameter_characters": 1442,
+      "raw_schema_stats": {
+        "properties": 7,
+        "description_count": 7,
+        "description_characters": 1048,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "learn",
+      "gemini_function": "learn",
+      "raw_schema_characters": 1184,
+      "tool_description_characters": 601,
+      "converted_declaration_characters": 1834,
+      "converted_parameter_characters": 1184,
+      "raw_schema_stats": {
+        "properties": 4,
+        "description_count": 4,
+        "description_characters": 908,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insights-activity-retrieve",
+      "gemini_function": "insights_activity_retrieve",
+      "raw_schema_characters": 1026,
+      "tool_description_characters": 424,
+      "converted_declaration_characters": 1518,
+      "converted_parameter_characters": 1026,
+      "raw_schema_stats": {
+        "properties": 6,
+        "description_count": 6,
+        "description_characters": 688,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "events-retention-deletion-count",
+      "gemini_function": "events_retention_deletion_count",
+      "raw_schema_characters": 981,
+      "tool_description_characters": 439,
+      "converted_declaration_characters": 1466,
+      "converted_parameter_characters": 954,
+      "raw_schema_stats": {
+        "properties": 4,
+        "description_count": 4,
+        "description_characters": 673,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "insights-all-activity-retrieve",
+      "gemini_function": "insights_all_activity_retrieve",
+      "raw_schema_characters": 933,
+      "tool_description_characters": 456,
+      "converted_declaration_characters": 1461,
+      "converted_parameter_characters": 933,
+      "raw_schema_stats": {
+        "properties": 5,
+        "description_count": 5,
+        "description_characters": 640,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    },
+    {
+      "mcp_tool": "event-definition-get",
+      "gemini_function": "event_definition_get",
+      "raw_schema_characters": 926,
+      "tool_description_characters": 294,
+      "converted_declaration_characters": 1268,
+      "converted_parameter_characters": 912,
+      "raw_schema_stats": {
+        "properties": 4,
+        "description_count": 4,
+        "description_characters": 641,
+        "enum_values": 0,
+        "array_nodes": 0,
+        "object_nodes": 1,
+        "max_depth": 3
+      },
+      "conversion_error": null
+    }
+  ],
+  "conversion_errors": []
+}

@@ -1,0 +1,149 @@
+{
+  "experiment": "execute_sql_description_ab_c",
+  "created_at_local": "2026-12-30T17:56:37.071223+05:30",
+  "question": "How many subscription purchases happened in the last 7 days? Show the daily breakdown and the total.",
+  "target_tool": "execute-sql",
+  "variants": [
+    {
+      "variant": "A_ORIGINAL",
+      "question": "How many subscription purchases happened in the last 7 days? Show the daily breakdown and the total.",
+      "description_characters": 44506,
+      "catalogue_description_characters": 240,
+      "answer": "Here is the breakdown of subscription purchases (`subscription_purchased`) over the last 7 days (December 23, 2026 – December 30, 2026):\n\n### Daily Breakdown\n* **2026-12-23:** 0\n* **2026-12-24:** 0\n* **2026-12-25:** 3\n* **2026-12-26:** 0\n* **2026-12-27:** 0\n* **2026-12-28:** 0\n* **2026-12-29:** 0\n* **2026-12-30 (partial):** 0\n\n### Total\n* **Total subscription purchases:** **3**",
+      "error": null,
+      "metrics": {
+        "request_id": "cc167840",
+        "gemini_api_requests": 4,
+        "schema_requests": 1,
+        "mcp_executions": 2,
+        "input_tokens": 78288,
+        "output_tokens": 345,
+        "reported_total_tokens": 78633,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 70135,
+        "elapsed_seconds": 11.39,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "read-data-schema",
+        "query-trends"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "read_data_schema",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "read_data_schema",
+          "duration_seconds": 1.16,
+          "success": "True"
+        },
+        {
+          "function": "query_trends",
+          "duration_seconds": 0.43,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 11.55
+    },
+    {
+      "variant": "B_V1",
+      "question": "How many subscription purchases happened in the last 7 days? Show the daily breakdown and the total.",
+      "description_characters": 1571,
+      "catalogue_description_characters": 240,
+      "answer": "Over the last 7 days, there was a total of **3** subscription purchases (`subscription_purchased`), all of which occurred on December 25, 2026.\n\n### Daily Breakdown:\n- **2026-12-23:** 0\n- **2026-12-24:** 0\n- **2026-12-25:** 3\n- **2026-12-26:** 0\n- **2026-12-27:** 0\n- **2026-12-28:** 0\n- **2026-12-29:** 0\n- **2026-12-30 (partial):** 0",
+      "error": null,
+      "metrics": {
+        "request_id": "166c09b2",
+        "gemini_api_requests": 4,
+        "schema_requests": 1,
+        "mcp_executions": 2,
+        "input_tokens": 74755,
+        "output_tokens": 353,
+        "reported_total_tokens": 75108,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 70963,
+        "elapsed_seconds": 8.59,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "query-trends",
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.3,
+          "success": "True"
+        },
+        {
+          "function": "query_trends",
+          "duration_seconds": 0.48,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 8.73
+    },
+    {
+      "variant": "C_V2",
+      "question": "How many subscription purchases happened in the last 7 days? Show the daily breakdown and the total.",
+      "description_characters": 6425,
+      "catalogue_description_characters": 240,
+      "answer": "Here is the breakdown of subscription purchases (`subscription_purchased`) over the last 7 days:\n\n### Daily Breakdown\n* **2026-12-23**: 0\n* **2026-12-24**: 0\n* **2026-12-25**: 3\n* **2026-12-26**: 0\n* **2026-12-27**: 0\n* **2026-12-28**: 0\n* **2026-12-29**: 0\n* **2026-12-30** (partial): 0\n\n### Total\n* **Total subscription purchases**: **3**",
+      "error": null,
+      "metrics": {
+        "request_id": "9c22ff5b",
+        "gemini_api_requests": 4,
+        "schema_requests": 1,
+        "mcp_executions": 2,
+        "input_tokens": 78258,
+        "output_tokens": 383,
+        "reported_total_tokens": 78641,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 75916,
+        "elapsed_seconds": 10.08,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "query-trends",
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.14,
+          "success": "True"
+        },
+        {
+          "function": "query_trends",
+          "duration_seconds": 0.44,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 10.23
+    }
+  ],
+  "notes": [
+    "The description override is applied to a deep copy of the registry.",
+    "The same override feeds both the initial catalogue and detailed schema declaration.",
+    "All other tool descriptions and input schemas are preserved.",
+    "The normal progressive agent, Schema Broker, Tool Adapter and MCP Executor are reused.",
+    "Actual Gemini usage_metadata token counts are recorded by the progressive agent.",
+    "Review answer correctness against the same PostHog date range before choosing a winner.",
+    "The question uses a rolling last-seven-days window; run variants close together."
+  ]
+}

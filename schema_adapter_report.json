@@ -1,0 +1,4319 @@
+{
+  "summary": {
+    "mcp_tools_discovered": 27,
+    "gemini_declarations_created": 27,
+    "conversion_errors": 0
+  },
+  "successful_tools": [
+    "event_definition_get",
+    "insight_query",
+    "insight_trust_check",
+    "execute_sql",
+    "read_data_schema",
+    "explain_chart",
+    "elements_stats_retrieve",
+    "events_retention_deletion_count",
+    "events_retention_get",
+    "insight_get",
+    "insights_activity_retrieve",
+    "insights_all_activity_retrieve",
+    "insights_list",
+    "insights_trending_retrieve",
+    "query_trends",
+    "query_funnel",
+    "query_retention",
+    "query_stickiness",
+    "query_paths",
+    "query_lifecycle",
+    "query_trends_actors",
+    "query_lifecycle_actors",
+    "query_paths_actors",
+    "query_retention_actors",
+    "query_stickiness_actors",
+    "query_funnel_actors",
+    "learn"
+  ],
+  "name_mapping": {
+    "event_definition_get": "event-definition-get",
+    "insight_query": "insight-query",
+    "insight_trust_check": "insight-trust-check",
+    "execute_sql": "execute-sql",
+    "read_data_schema": "read-data-schema",
+    "explain_chart": "explain-chart",
+    "elements_stats_retrieve": "elements-stats-retrieve",
+    "events_retention_deletion_count": "events-retention-deletion-count",
+    "events_retention_get": "events-retention-get",
+    "insight_get": "insight-get",
+    "insights_activity_retrieve": "insights-activity-retrieve",
+    "insights_all_activity_retrieve": "insights-all-activity-retrieve",
+    "insights_list": "insights-list",
+    "insights_trending_retrieve": "insights-trending-retrieve",
+    "query_trends": "query-trends",
+    "query_funnel": "query-funnel",
+    "query_retention": "query-retention",
+    "query_stickiness": "query-stickiness",
+    "query_paths": "query-paths",
+    "query_lifecycle": "query-lifecycle",
+    "query_trends_actors": "query-trends-actors",
+    "query_lifecycle_actors": "query-lifecycle-actors",
+    "query_paths_actors": "query-paths-actors",
+    "query_retention_actors": "query-retention-actors",
+    "query_stickiness_actors": "query-stickiness-actors",
+    "query_funnel_actors": "query-funnel-actors",
+    "learn": "learn"
+  },
+  "conversion_errors": [],
+  "complex_schemas": {
+    "query-trends": {
+      "type": "object",
+      "properties": {
+        "aggregation_group_type_index": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Groups aggregation"
+        },
+        "breakdownFilter": {
+          "type": "object",
+          "properties": {
+            "breakdown_limit": {
+              "default": 25,
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "How many distinct values to show."
+            },
+            "breakdown_path_cleaning": {
+              "type": "boolean",
+              "description": "When `true`, applies the project's configured path cleaning rules to URL or path breakdown values (e.g. `$pathname`, `$current_url`). Use this whenever the user asks for a breakdown by a URL or path property and there is no specific reason to keep the raw values. The user does not need to provide a regex — path cleaning rules come from the project's settings."
+            },
+            "breakdowns": {
+              "maxItems": 3,
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "group_type_index": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Index of the group type from the group mapping."
+                      },
+                      "property": {
+                        "type": "string",
+                        "description": "Property name from the plan to break down by."
+                      },
+                      "type": {
+                        "default": "group",
+                        "type": "string",
+                        "const": "group"
+                      }
+                    },
+                    "required": [
+                      "property"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "property": {
+                        "type": "string",
+                        "description": "Property name from the plan to break down by."
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "person",
+                          "event",
+                          "event_metadata",
+                          "element",
+                          "session",
+                          "hogql",
+                          "cohort",
+                          "revenue_analytics",
+                          "data_warehouse",
+                          "data_warehouse_person_property"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "property",
+                      "type"
+                    ]
+                  }
+                ]
+              },
+              "description": "Use this field to define breakdowns."
+            }
+          },
+          "required": [
+            "breakdowns"
+          ],
+          "description": "Breakdowns are used to segment data by property values of maximum three properties. They divide all defined trends series to multiple subseries based on the values of the property. Include breakdowns **only when they are essential to directly answer the user’s question**. You must not add breakdowns if the question can be addressed without additional segmentation. Always use the minimum set of breakdowns needed to answer the question. When using breakdowns, you must:\n- **Identify the property group** and name for each breakdown.\n- **Provide the property name** for each breakdown.\n- **Validate that the property value accurately reflects the intended criteria**. Examples of using breakdowns:\n- page views trend by country: you need to find a property such as `$geoip_country_code` and set it as a breakdown.\n- number of users who have completed onboarding by an organization: you need to find a property such as `organization name` and set it as a breakdown."
+        },
+        "compareFilter": {
+          "type": "object",
+          "properties": {
+            "compare": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to compare the current date range to a previous date range."
+            },
+            "compare_to": {
+              "type": "string",
+              "description": "The date range to compare to. The value is a relative date. Examples of relative dates are: `-1y` for 1 year ago, `-14m` for 14 months ago, `-100w` for 100 weeks ago, `-14d` for 14 days ago, `-30h` for 30 hours ago."
+            }
+          },
+          "description": "Compare to date range"
+        },
+        "dateRange": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "date_from": {
+                  "type": "string",
+                  "description": "ISO8601 date string."
+                },
+                "date_to": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "ISO8601 date string. A calendar day without a time (`2026-09-01`) is inclusive to the last moment of that day."
+                }
+              },
+              "required": [
+                "date_from"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "date_from": {
+                  "type": "string",
+                  "description": "Duration in the past. Supported units are: `h` (hour), `d` (day), `w` (week), `m` (month), `y` (year), `all` (all time). Use the `Start` suffix to define the exact left date boundary. Examples: `-1d` last day from now, `-180d` last 180 days from now, `mStart` this month start, `-1dStart` yesterday's start."
+                }
+              },
+              "required": [
+                "date_from"
+              ]
+            }
+          ],
+          "description": "Date range for the query"
+        },
+        "filterTestAccounts": {
+          "description": "Exclude internal and test users by applying the respective filters. When omitted, follows the project's \"Filter out internal and test users\" default setting.",
+          "type": "boolean"
+        },
+        "interval": {
+          "default": "day",
+          "type": "string",
+          "enum": [
+            "second",
+            "minute",
+            "hour",
+            "day",
+            "week",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "description": "Granularity of the response. Can be one of `hour`, `day`, `week` or `month`"
+        },
+        "kind": {
+          "default": "TrendsQuery",
+          "type": "string",
+          "const": "TrendsQuery"
+        },
+        "properties": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "Use one of the properties the user has provided in the plan."
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "event",
+                          "person",
+                          "session",
+                          "feature"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "type"
+                    ],
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not",
+                              "icontains",
+                              "not_icontains",
+                              "regex",
+                              "not_regex"
+                            ],
+                            "description": "`icontains` - case insensitive contains. `not_icontains` - case insensitive does not contain. `regex` - matches the regex pattern. `not_regex` - does not match the regex pattern."
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "Only use property values from the plan. If the operator is `regex` or `not_regex`, the value must be a valid ClickHouse regex pattern to match against. Otherwise, the value must be a substring that will be matched against the property value. Use the string values `true` or `false` for boolean properties."
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "gt",
+                              "lt"
+                            ]
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not"
+                            ],
+                            "description": "`exact` - exact match of any of the values. `is_not` - does not match any of the values."
+                          },
+                          "value": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Only use property values from the plan. Always use strings as values. If you have a number, convert it to a string first. If you have a boolean, convert it to a string \"true\" or \"false\"."
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_date_exact",
+                              "is_date_before",
+                              "is_date_after"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "Value must be a date in ISO 8601 format."
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_set",
+                              "is_not_set"
+                            ],
+                            "description": "`is_set` - the property has any value. `is_not_set` - the property doesn't have a value or wasn't collected."
+                          }
+                        },
+                        "required": [
+                          "operator"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "group_type_index": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Index of the group type from the group mapping."
+                      },
+                      "key": {
+                        "type": "string",
+                        "description": "Use one of the properties the user has provided in the plan."
+                      },
+                      "type": {
+                        "default": "group",
+                        "type": "string",
+                        "const": "group"
+                      }
+                    },
+                    "required": [
+                      "group_type_index",
+                      "key"
+                    ],
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not",
+                              "icontains",
+                              "not_icontains",
+                              "regex",
+                              "not_regex"
+                            ]
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "gt",
+                              "lt"
+                            ]
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not"
+                            ],
+                            "description": "`exact` - exact match of any of the values. `is_not` - does not match any of the values."
+                          },
+                          "value": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_date_exact",
+                              "is_date_before",
+                              "is_date_after"
+                            ]
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "Value must be a date in ISO 8601 format."
+                          }
+                        },
+                        "required": [
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_set",
+                              "is_not_set"
+                            ],
+                            "description": "`is_set` - the property has any value. `is_not_set` - the property doesn't have a value or wasn't collected."
+                          }
+                        },
+                        "required": [
+                          "operator"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "default": "id",
+                        "type": "string",
+                        "const": "id"
+                      },
+                      "operator": {
+                        "default": "in",
+                        "type": "string",
+                        "enum": [
+                          "in",
+                          "not_in"
+                        ]
+                      },
+                      "type": {
+                        "default": "cohort",
+                        "type": "string",
+                        "const": "cohort",
+                        "description": "Filter events by cohort membership. Use this to narrow down results to persons belonging to a specific cohort. Use `operator: \"in\"` to include cohort members, or `operator: \"not_in\"` to exclude them. Examples:\n- Include: `{ type: \"cohort\", key: \"id\", value: 42, operator: \"in\" }`\n- Exclude: `{ type: \"cohort\", key: \"id\", value: 42, operator: \"not_in\" }`"
+                      },
+                      "value": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "The cohort ID to filter by."
+                      }
+                    },
+                    "required": [
+                      "value"
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "tag_name",
+                              "text",
+                              "href",
+                              "selector"
+                            ],
+                            "description": "The element property to filter on. `tag_name` — HTML tag (e.g., `button`, `a`, `input`). `text` — visible text content of the element. `href` — the `href` attribute for links. `selector` — a CSS selector matching the element (e.g., `div.main > button.cta`)."
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not",
+                              "icontains",
+                              "not_icontains",
+                              "regex",
+                              "not_regex"
+                            ]
+                          },
+                          "type": {
+                            "default": "element",
+                            "type": "string",
+                            "const": "element",
+                            "description": "Filter by autocaptured HTML element properties (`$autocapture`, `$rageclick`). Example: `{ type: \"element\", key: \"text\", value: \"Sign Up\", operator: \"exact\" }`"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "tag_name",
+                              "text",
+                              "href",
+                              "selector"
+                            ]
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "gt",
+                              "lt"
+                            ]
+                          },
+                          "type": {
+                            "default": "element",
+                            "type": "string",
+                            "const": "element"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "tag_name",
+                              "text",
+                              "href",
+                              "selector"
+                            ]
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "exact",
+                              "is_not"
+                            ],
+                            "description": "`exact` - exact match of any of the values. `is_not` - does not match any of the values."
+                          },
+                          "type": {
+                            "default": "element",
+                            "type": "string",
+                            "const": "element"
+                          },
+                          "value": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "tag_name",
+                              "text",
+                              "href",
+                              "selector"
+                            ]
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_date_exact",
+                              "is_date_before",
+                              "is_date_after"
+                            ]
+                          },
+                          "type": {
+                            "default": "element",
+                            "type": "string",
+                            "const": "element"
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "Value must be a date in ISO 8601 format."
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "operator",
+                          "value"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "tag_name",
+                              "text",
+                              "href",
+                              "selector"
+                            ]
+                          },
+                          "operator": {
+                            "type": "string",
+                            "enum": [
+                              "is_set",
+                              "is_not_set"
+                            ],
+                            "description": "`is_set` - the property has any value. `is_not_set` - the property doesn't have a value or wasn't collected."
+                          },
+                          "type": {
+                            "default": "element",
+                            "type": "string",
+                            "const": "element"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "operator"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "A HogQL boolean expression used as a filter condition.\n\nExamples:\n- Filter where a property exceeds a threshold: `toFloat(properties.load_time) > 5.0`\n- Filter with string matching: `properties.$current_url LIKE '%/pricing%'`\n- Filter with multiple conditions: `properties.$browser = 'Chrome' AND toFloat(properties.duration) > 30`"
+                      },
+                      "type": {
+                        "default": "hogql",
+                        "type": "string",
+                        "const": "hogql",
+                        "description": "Filter by a HogQL boolean expression for advanced filtering that can't be expressed with standard property filters."
+                      }
+                    },
+                    "required": [
+                      "key"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "The feature flag key."
+                      },
+                      "operator": {
+                        "default": "flag_evaluates_to",
+                        "type": "string",
+                        "const": "flag_evaluates_to"
+                      },
+                      "type": {
+                        "default": "flag",
+                        "type": "string",
+                        "const": "flag",
+                        "description": "Filter events by feature flag state — only include events where a specific flag evaluated to a given value. Examples:\n- Flag enabled: `{ type: \"flag\", key: \"new-onboarding\", operator: \"flag_evaluates_to\", value: true }`\n- Specific variant: `{ type: \"flag\", key: \"checkout-experiment\", operator: \"flag_evaluates_to\", value: \"variant-a\" }`"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "description": "`true`/`false` for boolean flags, or a variant name string for multivariate flags."
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "event_filters": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "default": "exact",
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "is_not",
+                                "icontains",
+                                "not_icontains",
+                                "starts_with",
+                                "not_starts_with",
+                                "ends_with",
+                                "not_ends_with",
+                                "regex",
+                                "not_regex",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "is_set",
+                                "is_not_set",
+                                "is_date_exact",
+                                "is_date_before",
+                                "is_date_after",
+                                "between",
+                                "not_between",
+                                "min",
+                                "max",
+                                "in",
+                                "not_in",
+                                "is_cleaned_path_exact",
+                                "is_cleaned_path_not_exact",
+                                "flag_evaluates_to",
+                                "semver_eq",
+                                "semver_neq",
+                                "semver_gt",
+                                "semver_gte",
+                                "semver_lt",
+                                "semver_lte",
+                                "semver_tilde",
+                                "semver_caret",
+                                "semver_wildcard",
+                                "icontains_multi",
+                                "not_icontains_multi"
+                              ]
+                            },
+                            "type": {
+                              "default": "event",
+                              "type": "string",
+                              "const": "event",
+                              "description": "Event properties"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "is_not",
+                                "icontains",
+                                "not_icontains",
+                                "starts_with",
+                                "not_starts_with",
+                                "ends_with",
+                                "not_ends_with",
+                                "regex",
+                                "not_regex",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "is_set",
+                                "is_not_set",
+                                "is_date_exact",
+                                "is_date_before",
+                                "is_date_after",
+                                "between",
+                                "not_between",
+                                "min",
+                                "max",
+                                "in",
+                                "not_in",
+                                "is_cleaned_path_exact",
+                                "is_cleaned_path_not_exact",
+                                "flag_evaluates_to",
+                                "semver_eq",
+                                "semver_neq",
+                                "semver_gt",
+                                "semver_gte",
+                                "semver_lt",
+                                "semver_lte",
+                                "semver_tilde",
+                                "semver_caret",
+                                "semver_wildcard",
+                                "icontains_multi",
+                                "not_icontains_multi"
+                              ]
+                            },
+                            "type": {
+                              "default": "person",
+                              "type": "string",
+                              "const": "person",
+                              "description": "Person properties"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "operator"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "tag_name",
+                                "text",
+                                "href",
+                                "selector"
+                              ]
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "is_not",
+                                "icontains",
+                                "not_icontains",
+                                "starts_with",
+                                "not_starts_with",
+                                "ends_with",
+                                "not_ends_with",
+                                "regex",
+                                "not_regex",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "is_set",
+                                "is_not_set",
+                                "is_date_exact",
+                                "is_date_before",
+                                "is_date_after",
+                                "between",
+                                "not_between",
+                                "min",
+                                "max",
+                                "in",
+                                "not_in",
+                                "is_cleaned_path_exact",
+                                "is_cleaned_path_not_exact",
+                                "flag_evaluates_to",
+                                "semver_eq",
+                                "semver_neq",
+                                "semver_gt",
+                                "semver_gte",
+                                "semver_lt",
+                                "semver_lte",
+                                "semver_tilde",
+                                "semver_caret",
+                                "semver_wildcard",
+                                "icontains_multi",
+                                "not_icontains_multi"
+                              ]
+                            },
+                            "type": {
+                              "default": "element",
+                              "type": "string",
+                              "const": "element"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "operator"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "type": "string",
+                              "enum": [
+                                "exact",
+                                "is_not",
+                                "icontains",
+                                "not_icontains",
+                                "starts_with",
+                                "not_starts_with",
+                                "ends_with",
+                                "not_ends_with",
+                                "regex",
+                                "not_regex",
+                                "gt",
+                                "gte",
+                                "lt",
+                                "lte",
+                                "is_set",
+                                "is_not_set",
+                                "is_date_exact",
+                                "is_date_before",
+                                "is_date_after",
+                                "between",
+                                "not_between",
+                                "min",
+                                "max",
+                                "in",
+                                "not_in",
+                                "is_cleaned_path_exact",
+                                "is_cleaned_path_not_exact",
+                                "flag_evaluates_to",
+                                "semver_eq",
+                                "semver_neq",
+                                "semver_gt",
+                                "semver_gte",
+                                "semver_lt",
+                                "semver_lte",
+                                "semver_tilde",
+                                "semver_caret",
+                                "semver_wildcard",
+                                "icontains_multi",
+                                "not_icontains_multi"
+                              ]
+                            },
+                            "type": {
+                              "default": "feature",
+                              "type": "string",
+                              "const": "feature",
+                              "description": "Event property with \"$feature/\" prepended"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "operator"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "default": "hogql",
+                              "type": "string",
+                              "const": "hogql"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ]
+                        }
+                      ]
+                    },
+                    "description": "Extra property filters the matching events must satisfy. Deliberately excludes nested behavioral/cohort filters and groups"
+                  },
+                  "event_type": {
+                    "type": "string",
+                    "enum": [
+                      "events",
+                      "actions"
+                    ]
+                  },
+                  "explicit_datetime": {
+                    "type": "string",
+                    "description": "Absolute or relative (e.g. -30d) lower date bound — alternative to time_value/time_interval"
+                  },
+                  "explicit_datetime_to": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "Event name, or action id when event_type is 'actions'"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "negation": {
+                    "type": "boolean",
+                    "description": "Match persons who did NOT satisfy the criterion. Not the same as a low count — zero-occurrence persons never match count operators"
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "exact",
+                      "gt",
+                      "gte",
+                      "lt",
+                      "lte"
+                    ]
+                  },
+                  "operator_value": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "Count threshold for performed_event_multiple"
+                  },
+                  "time_interval": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "week",
+                      "month",
+                      "year"
+                    ]
+                  },
+                  "time_value": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "Relative time window size, paired with time_interval"
+                  },
+                  "type": {
+                    "default": "behavioral",
+                    "type": "string",
+                    "const": "behavioral",
+                    "description": "Person performed (or didn't perform) an event in a time window. ClickHouse-only — not evaluable by flags or CDP"
+                  },
+                  "value": {
+                    "type": "string",
+                    "enum": [
+                      "performed_event",
+                      "performed_event_multiple"
+                    ]
+                  }
+                },
+                "required": [
+                  "event_type",
+                  "key",
+                  "value"
+                ]
+              }
+            ]
+          },
+          "description": "Property filters for all series"
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "custom_name": {
+                    "type": "string"
+                  },
+                  "event": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The event or `null` for all events."
+                  },
+                  "kind": {
+                    "default": "EventsNode",
+                    "type": "string",
+                    "const": "EventsNode"
+                  },
+                  "math": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau",
+                          "weekly_active",
+                          "monthly_active",
+                          "unique_session",
+                          "first_time_for_user",
+                          "first_matching_event_for_user"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "first_time_for_user",
+                          "first_time_for_user_with_filters"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg",
+                          "sum",
+                          "min",
+                          "max",
+                          "median",
+                          "p75",
+                          "p90",
+                          "p95",
+                          "p99"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg_count_per_actor",
+                          "min_count_per_actor",
+                          "max_count_per_actor",
+                          "median_count_per_actor",
+                          "p75_count_per_actor",
+                          "p90_count_per_actor",
+                          "p95_count_per_actor",
+                          "p99_count_per_actor"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "unique_group",
+                          "first_time_for_group",
+                          "first_matching_event_for_group"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "const": "hogql"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "sum",
+                          "unique_session",
+                          "min",
+                          "max",
+                          "avg",
+                          "dau",
+                          "unique_group",
+                          "hogql"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau"
+                        ]
+                      }
+                    ]
+                  },
+                  "math_group_type_index": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 0
+                      },
+                      {
+                        "type": "number",
+                        "const": 1
+                      },
+                      {
+                        "type": "number",
+                        "const": 2
+                      },
+                      {
+                        "type": "number",
+                        "const": 3
+                      },
+                      {
+                        "type": "number",
+                        "const": 4
+                      }
+                    ]
+                  },
+                  "math_hogql": {
+                    "type": "string",
+                    "description": "Custom HogQL expression for aggregation. Use when the predefined `math` types are not sufficient. When set, `math` must be set to `hogql`.\n\nExamples:\n- Sum a numeric property: `sum(toFloat(properties.$revenue))`\n- Average of a property: `avg(toFloat(properties.load_time))`\n- Count distinct values: `count(distinct properties.$session_id)`\n- Conditional count: `countIf(toFloat(properties.duration) > 30)`\n- Percentile: `quantile(0.95)(toFloat(properties.response_time))`"
+                  },
+                  "math_multiplier": {
+                    "type": "number"
+                  },
+                  "math_property": {
+                    "type": "string"
+                  },
+                  "math_property_type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "optionalInFunnel": {
+                    "type": "boolean"
+                  },
+                  "properties": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "event",
+                                "person",
+                                "session",
+                                "feature"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "type"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "group_type_index": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "default": "group",
+                              "type": "string",
+                              "const": "group"
+                            }
+                          },
+                          "required": [
+                            "group_type_index",
+                            "key"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "default": "id",
+                              "type": "string",
+                              "const": "id"
+                            },
+                            "operator": {
+                              "default": "in",
+                              "type": "string",
+                              "enum": [
+                                "in",
+                                "not_in"
+                              ]
+                            },
+                            "type": {
+                              "default": "cohort",
+                              "type": "string",
+                              "const": "cohort"
+                            },
+                            "value": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "tag_name",
+                                "text",
+                                "href",
+                                "selector"
+                              ]
+                            },
+                            "type": {
+                              "default": "element",
+                              "type": "string",
+                              "const": "element"
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "default": "hogql",
+                              "type": "string",
+                              "const": "hogql"
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "default": "flag_evaluates_to",
+                              "type": "string",
+                              "const": "flag_evaluates_to"
+                            },
+                            "type": {
+                              "default": "flag",
+                              "type": "string",
+                              "const": "flag"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "value"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "version": {
+                    "type": "number",
+                    "description": "version of the node, used for schema migrations"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "custom_name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "kind": {
+                    "default": "ActionsNode",
+                    "type": "string",
+                    "const": "ActionsNode"
+                  },
+                  "math": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau",
+                          "weekly_active",
+                          "monthly_active",
+                          "unique_session",
+                          "first_time_for_user",
+                          "first_matching_event_for_user"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "first_time_for_user",
+                          "first_time_for_user_with_filters"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg",
+                          "sum",
+                          "min",
+                          "max",
+                          "median",
+                          "p75",
+                          "p90",
+                          "p95",
+                          "p99"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg_count_per_actor",
+                          "min_count_per_actor",
+                          "max_count_per_actor",
+                          "median_count_per_actor",
+                          "p75_count_per_actor",
+                          "p90_count_per_actor",
+                          "p95_count_per_actor",
+                          "p99_count_per_actor"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "unique_group",
+                          "first_time_for_group",
+                          "first_matching_event_for_group"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "const": "hogql"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "sum",
+                          "unique_session",
+                          "min",
+                          "max",
+                          "avg",
+                          "dau",
+                          "unique_group",
+                          "hogql"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau"
+                        ]
+                      }
+                    ]
+                  },
+                  "math_group_type_index": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 0
+                      },
+                      {
+                        "type": "number",
+                        "const": 1
+                      },
+                      {
+                        "type": "number",
+                        "const": 2
+                      },
+                      {
+                        "type": "number",
+                        "const": 3
+                      },
+                      {
+                        "type": "number",
+                        "const": 4
+                      }
+                    ]
+                  },
+                  "math_hogql": {
+                    "type": "string"
+                  },
+                  "math_multiplier": {
+                    "type": "number"
+                  },
+                  "math_property": {
+                    "type": "string"
+                  },
+                  "math_property_type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Action name from the plan."
+                  },
+                  "optionalInFunnel": {
+                    "type": "boolean"
+                  },
+                  "properties": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "event",
+                                "person",
+                                "session",
+                                "feature"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "type"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "group_type_index": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "default": "group",
+                              "type": "string",
+                              "const": "group"
+                            }
+                          },
+                          "required": [
+                            "group_type_index",
+                            "key"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "default": "id",
+                              "type": "string",
+                              "const": "id"
+                            },
+                            "operator": {
+                              "default": "in",
+                              "type": "string",
+                              "enum": [
+                                "in",
+                                "not_in"
+                              ]
+                            },
+                            "type": {
+                              "default": "cohort",
+                              "type": "string",
+                              "const": "cohort"
+                            },
+                            "value": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "value"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "tag_name",
+                                "text",
+                                "href",
+                                "selector"
+                              ]
+                            },
+                            "type": {
+                              "default": "element",
+                              "type": "string",
+                              "const": "element"
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ],
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not",
+                                    "icontains",
+                                    "not_icontains",
+                                    "regex",
+                                    "not_regex"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "gt",
+                                    "lt"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "exact",
+                                    "is_not"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_date_exact",
+                                    "is_date_before",
+                                    "is_date_after"
+                                  ]
+                                },
+                                "value": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "operator",
+                                "value"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "operator": {
+                                  "type": "string",
+                                  "enum": [
+                                    "is_set",
+                                    "is_not_set"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "operator"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "default": "hogql",
+                              "type": "string",
+                              "const": "hogql"
+                            }
+                          },
+                          "required": [
+                            "key"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string"
+                            },
+                            "operator": {
+                              "default": "flag_evaluates_to",
+                              "type": "string",
+                              "const": "flag_evaluates_to"
+                            },
+                            "type": {
+                              "default": "flag",
+                              "type": "string",
+                              "const": "flag"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "value"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "version": {
+                    "type": "number",
+                    "description": "version of the node, used for schema migrations"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "custom_name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "default": "GroupNode",
+                    "type": "string",
+                    "const": "GroupNode"
+                  },
+                  "math": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau",
+                          "weekly_active",
+                          "monthly_active",
+                          "unique_session",
+                          "first_time_for_user",
+                          "first_matching_event_for_user"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "first_time_for_user",
+                          "first_time_for_user_with_filters"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg",
+                          "sum",
+                          "min",
+                          "max",
+                          "median",
+                          "p75",
+                          "p90",
+                          "p95",
+                          "p99"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "avg_count_per_actor",
+                          "min_count_per_actor",
+                          "max_count_per_actor",
+                          "median_count_per_actor",
+                          "p75_count_per_actor",
+                          "p90_count_per_actor",
+                          "p95_count_per_actor",
+                          "p99_count_per_actor"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "unique_group",
+                          "first_time_for_group",
+                          "first_matching_event_for_group"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "const": "hogql"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "sum",
+                          "unique_session",
+                          "min",
+                          "max",
+                          "avg",
+                          "dau",
+                          "unique_group",
+                          "hogql"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "total",
+                          "dau"
+                        ]
+                      }
+                    ],
+                    "description": "Math aggregation for the combined series. The engine reads aggregation from here, not from inner nodes."
+                  },
+                  "math_group_type_index": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 0
+                      },
+                      {
+                        "type": "number",
+                        "const": 1
+                      },
+                      {
+                        "type": "number",
+                        "const": 2
+                      },
+                      {
+                        "type": "number",
+                        "const": 3
+                      },
+                      {
+                        "type": "number",
+                        "const": 4
+                      }
+                    ]
+                  },
+                  "math_hogql": {
+                    "type": "string",
+                    "description": "Custom HogQL aggregation. When set, `math` must be `hogql`."
+                  },
+                  "math_multiplier": {
+                    "type": "number"
+                  },
+                  "math_property": {
+                    "type": "string"
+                  },
+                  "math_property_type": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Display name for the combined series."
+                  },
+                  "nodes": {
+                    "minItems": 2,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "custom_name": {
+                              "type": "string"
+                            },
+                            "event": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "kind": {
+                              "default": "EventsNode",
+                              "type": "string",
+                              "const": "EventsNode"
+                            },
+                            "math": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "dau",
+                                    "weekly_active",
+                                    "monthly_active",
+                                    "unique_session",
+                                    "first_time_for_user",
+                                    "first_matching_event_for_user"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "first_time_for_user",
+                                    "first_time_for_user_with_filters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "avg",
+                                    "sum",
+                                    "min",
+                                    "max",
+                                    "median",
+                                    "p75",
+                                    "p90",
+                                    "p95",
+                                    "p99"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "avg_count_per_actor",
+                                    "min_count_per_actor",
+                                    "max_count_per_actor",
+                                    "median_count_per_actor",
+                                    "p75_count_per_actor",
+                                    "p90_count_per_actor",
+                                    "p95_count_per_actor",
+                                    "p99_count_per_actor"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "unique_group",
+                                    "first_time_for_group",
+                                    "first_matching_event_for_group"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "hogql"
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "sum",
+                                    "unique_session",
+                                    "min",
+                                    "max",
+                                    "avg",
+                                    "dau",
+                                    "unique_group",
+                                    "hogql"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "dau"
+                                  ]
+                                }
+                              ]
+                            },
+                            "math_group_type_index": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 0
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 3
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 4
+                                }
+                              ]
+                            },
+                            "math_hogql": {
+                              "type": "string"
+                            },
+                            "math_multiplier": {
+                              "type": "number"
+                            },
+                            "math_property": {
+                              "type": "string"
+                            },
+                            "math_property_type": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "optionalInFunnel": {
+                              "type": "boolean"
+                            },
+                            "properties": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "event",
+                                          "person",
+                                          "session",
+                                          "feature"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "type"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "group_type_index": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "default": "group",
+                                        "type": "string",
+                                        "const": "group"
+                                      }
+                                    },
+                                    "required": [
+                                      "group_type_index",
+                                      "key"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "default": "id",
+                                        "type": "string",
+                                        "const": "id"
+                                      },
+                                      "operator": {
+                                        "default": "in",
+                                        "type": "string",
+                                        "enum": [
+                                          "in",
+                                          "not_in"
+                                        ]
+                                      },
+                                      "type": {
+                                        "default": "cohort",
+                                        "type": "string",
+                                        "const": "cohort"
+                                      },
+                                      "value": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "enum": [
+                                          "tag_name",
+                                          "text",
+                                          "href",
+                                          "selector"
+                                        ]
+                                      },
+                                      "type": {
+                                        "default": "element",
+                                        "type": "string",
+                                        "const": "element"
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "default": "hogql",
+                                        "type": "string",
+                                        "const": "hogql"
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "operator": {
+                                        "default": "flag_evaluates_to",
+                                        "type": "string",
+                                        "const": "flag_evaluates_to"
+                                      },
+                                      "type": {
+                                        "default": "flag",
+                                        "type": "string",
+                                        "const": "flag"
+                                      },
+                                      "value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "type": "string"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "version": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "custom_name": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "kind": {
+                              "default": "ActionsNode",
+                              "type": "string",
+                              "const": "ActionsNode"
+                            },
+                            "math": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "dau",
+                                    "weekly_active",
+                                    "monthly_active",
+                                    "unique_session",
+                                    "first_time_for_user",
+                                    "first_matching_event_for_user"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "first_time_for_user",
+                                    "first_time_for_user_with_filters"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "avg",
+                                    "sum",
+                                    "min",
+                                    "max",
+                                    "median",
+                                    "p75",
+                                    "p90",
+                                    "p95",
+                                    "p99"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "avg_count_per_actor",
+                                    "min_count_per_actor",
+                                    "max_count_per_actor",
+                                    "median_count_per_actor",
+                                    "p75_count_per_actor",
+                                    "p90_count_per_actor",
+                                    "p95_count_per_actor",
+                                    "p99_count_per_actor"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "unique_group",
+                                    "first_time_for_group",
+                                    "first_matching_event_for_group"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "const": "hogql"
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "sum",
+                                    "unique_session",
+                                    "min",
+                                    "max",
+                                    "avg",
+                                    "dau",
+                                    "unique_group",
+                                    "hogql"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "total",
+                                    "dau"
+                                  ]
+                                }
+                              ]
+                            },
+                            "math_group_type_index": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "const": 0
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 1
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 2
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 3
+                                },
+                                {
+                                  "type": "number",
+                                  "const": 4
+                                }
+                              ]
+                            },
+                            "math_hogql": {
+                              "type": "string"
+                            },
+                            "math_multiplier": {
+                              "type": "number"
+                            },
+                            "math_property": {
+                              "type": "string"
+                            },
+                            "math_property_type": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "optionalInFunnel": {
+                              "type": "boolean"
+                            },
+                            "properties": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "event",
+                                          "person",
+                                          "session",
+                                          "feature"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "type"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "group_type_index": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "default": "group",
+                                        "type": "string",
+                                        "const": "group"
+                                      }
+                                    },
+                                    "required": [
+                                      "group_type_index",
+                                      "key"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "default": "id",
+                                        "type": "string",
+                                        "const": "id"
+                                      },
+                                      "operator": {
+                                        "default": "in",
+                                        "type": "string",
+                                        "enum": [
+                                          "in",
+                                          "not_in"
+                                        ]
+                                      },
+                                      "type": {
+                                        "default": "cohort",
+                                        "type": "string",
+                                        "const": "cohort"
+                                      },
+                                      "value": {
+                                        "type": "integer",
+                                        "minimum": -9007199254740991,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "value"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "enum": [
+                                          "tag_name",
+                                          "text",
+                                          "href",
+                                          "selector"
+                                        ]
+                                      },
+                                      "type": {
+                                        "default": "element",
+                                        "type": "string",
+                                        "const": "element"
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "anyOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not",
+                                              "icontains",
+                                              "not_icontains",
+                                              "regex",
+                                              "not_regex"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "gt",
+                                              "lt"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "number"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "exact",
+                                              "is_not"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_date_exact",
+                                              "is_date_before",
+                                              "is_date_after"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "operator",
+                                          "value"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "operator": {
+                                            "type": "string",
+                                            "enum": [
+                                              "is_set",
+                                              "is_not_set"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "operator"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "type": {
+                                        "default": "hogql",
+                                        "type": "string",
+                                        "const": "hogql"
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string"
+                                      },
+                                      "operator": {
+                                        "default": "flag_evaluates_to",
+                                        "type": "string",
+                                        "const": "flag_evaluates_to"
+                                      },
+                                      "type": {
+                                        "default": "flag",
+                                        "type": "string",
+                                        "const": "flag"
+                                      },
+                                      "value": {
+                                        "anyOf": [
+                                          {
+                                            "type": "boolean"
+                                          },
+                                          {
+                                            "type": "string"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "key",
+                                      "value"
+                                    ]
+                                  }
+                                ]
+                              }
+                            },
+                            "version": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "name"
+                          ]
+                        }
+                      ]
+                    },
+                    "description": "Events and actions combined into the series. Mirror the group's `math*` on each node for UI round-trip; they're ignored at execution time."
+                  },
+                  "operator": {
+                    "default": "OR",
+                    "type": "string",
+                    "const": "OR",
+                    "description": "Only `OR` is supported."
+                  }
+                },
+                "required": [
+                  "nodes"
+                ]
+              }
+            ]
+          },
+          "description": "Events, actions, or groups of events/actions to include. Prioritize the more popular and fresh events and actions.\n\nUse a top-level `EventsNode` or `ActionsNode` entry for each independent series (one line per entry on the chart). Use an `AssistantTrendsGroupNode` to combine multiple events or actions into a single series joined by `OR` — for example, treating \"Pageview OR Pageleave\" as one line. Only `OR` grouping is supported; pick groups only when the user wants the events counted together, otherwise prefer separate series."
+        },
+        "trendsFilter": {
+          "type": "object",
+          "properties": {
+            "aggregationAxisFormat": {
+              "default": "numeric",
+              "type": "string",
+              "enum": [
+                "numeric",
+                "duration",
+                "duration_ms",
+                "duration_ns",
+                "percentage",
+                "percentage_scaled",
+                "currency",
+                "short"
+              ],
+              "description": "Formats the trends value axis. Do not use the formatting unless you are absolutely sure that formatting will match the data. `numeric` - no formatting. Prefer this option by default. `duration` - formats the value in seconds to a human-readable duration, e.g., `132` becomes `2 minutes 12 seconds`. Use this option only if you are sure that the values are in seconds. `duration_ms` - formats the value in miliseconds to a human-readable duration, e.g., `1050` becomes `1 second 50 milliseconds`. Use this option only if you are sure that the values are in miliseconds. `percentage` - appends a percentage sign to a value that is ALREADY on the 0-100 scale, e.g., `50` becomes `50%`. Only use this when the underlying value is already a percentage. `percentage_scaled` - multiplies a 0-1 value by 100 and appends a percentage sign, e.g., `0.5` becomes `50%`. Use this for ratios in the 0-1 range, such as a bounce rate (`avg($is_bounce)`) or a formula like `A/B`. Because this format already multiplies by 100, do NOT also multiply by 100 in the formula (e.g. `A/B*100`), as that would double-scale the value and render, say, `0.5` as `5000%`. `currency` - formats the value as a currency, e.g., `1000` becomes `$1,000`."
+            },
+            "aggregationAxisPostfix": {
+              "type": "string",
+              "description": "Custom postfix to add to the aggregation axis, e.g., ` clicks` to format 5 as `5 clicks`. You may need to add a space before postfix. Never set a postfix that `aggregationAxisFormat` already renders: `percentage` and `percentage_scaled` already append the `%` sign, so a `%` postfix would render values as `50%%`."
+            },
+            "aggregationAxisPrefix": {
+              "type": "string",
+              "description": "Custom prefix to add to the aggregation axis, e.g., `$` for USD dollars. You may need to add a space after prefix."
+            },
+            "decimalPlaces": {
+              "type": "number",
+              "description": "Number of decimal places to show. Do not add this unless you are sure that values will have a decimal point."
+            },
+            "display": {
+              "default": "ActionsLineGraph",
+              "type": "string",
+              "enum": [
+                "ActionsLineGraph",
+                "ActionsBar",
+                "ActionsUnstackedBar",
+                "ActionsAreaGraph",
+                "ActionsLineGraphCumulative",
+                "SlopeGraph",
+                "BoxPlot",
+                "Metric",
+                "BoldNumber",
+                "ActionsBarValue",
+                "ActionsPie",
+                "ActionsDonut",
+                "ActionsProportionBar",
+                "ActionsTable",
+                "WorldMap",
+                "CalendarHeatmap"
+              ],
+              "description": "Visualization type. Available values: `ActionsLineGraph` - time-series line chart; most common option, as it shows change over time. `ActionsBar` - time-series bar chart with one bar per interval and breakdown values stacked in each bar. Do not use it to compare breakdown values or series as totals. Use `ActionsBarValue` for that. `ActionsUnstackedBar` - time-series bar chart with series side by side in each interval. `ActionsAreaGraph` - time-series area chart. `ActionsLineGraphCumulative` - cumulative time-series line chart; good for cumulative metrics. `SlopeGraph` - net change from the first to the last interval, one line per series. `BoxPlot` - quartiles of a numeric `math_property` for each interval. `Metric` - single large number with a change pill and a sparkline. Use for a period summary or an explicit current-versus-previous-period comparison (\"how many X in the last 30 days\", \"what's our conversion rate this month\", \"how does this month compare to last\"). Do not use for a question about change over time, a cadence, or a pattern. Use `ActionsLineGraph` so the person can inspect each interval. Set `compareFilter.compare` to `true` to compare the current period with the previous period. Without it, the pill compares the first interval with the last interval. Configure the display with the `metric*` fields below. Single series, no breakdown. `BoldNumber` - single large number with no change or sparkline. Use instead of `Metric` only when a trend is meaningless, such as an all-time total or a fixed ratio. You CANNOT use this with breakdown or if the insight has more than one series. `ActionsBarValue` - total value (NOT time-series) bar chart with one bar per breakdown value or series; good for categorical data such as \"top pages\" or \"failures by reason\". `ActionsPie` - total value pie chart; good for visualizing proportions. `ActionsDonut` - total value donut chart; same use as `ActionsPie`. `ActionsProportionBar` - total value chart that shows the parts of one whole as a single flat bar, with one segment per breakdown value or series. Use it to show the share of each part in a total. It cannot compare to a previous period, so do not set `compareFilter.compare` with it. `ActionsTable` - total value table; good when using breakdown to list users or other entities. `WorldMap` - total value world map; use when breaking down by country using property `$geoip_country_code`, and only then."
+            },
+            "formulaNodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "custom_name": {
+                    "type": "string",
+                    "description": "Optional user-defined name for the formula"
+                  },
+                  "formula": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "formula"
+                ]
+              },
+              "description": "Use custom formulas to perform mathematical operations like calculating percentages or metrics. Use the following syntax: `A/B`, where `A` and `B` are the names of the series. You can combine math aggregations and formulas. When using a formula, you must:\n- Identify and specify **all** events and actions needed to solve the formula.\n- Carefully review the list of available events and actions to find appropriate entities for each part of the formula.\n- Ensure that you find events and actions corresponding to both the numerator and denominator in ratio calculations. Examples of using math formulas:\n- If you want to calculate the percentage of users who have completed onboarding, you need to find and use events or actions similar to `$identify` and `onboarding complete`, so the formula will be `A / B`, where `A` is `onboarding complete` (unique users) and `B` is `$identify` (unique users). For a ratio or percentage, keep the formula as the raw ratio (e.g. `A/B`, which is in the 0-1 range) and set `aggregationAxisFormat` to `percentage_scaled` so it renders as a percentage. Do NOT multiply the formula by 100 (e.g. `A/B*100`) when using `percentage_scaled`, or the value will be scaled twice."
+            },
+            "metricChangeDecreaseColor": {
+              "type": "string",
+              "description": "Only applies when `display` is `Metric`. Hex color (e.g. `#db3707`) for the change pill when the metric went DOWN. Defaults to red (`#db3707`). For a \"lower is better\" metric (latency, error rate, cost), set this to a green (e.g. `#388600`) so a decrease reads as good."
+            },
+            "metricChangeIncreaseColor": {
+              "type": "string",
+              "description": "Only applies when `display` is `Metric`. Hex color (e.g. `#388600`) for the change pill when the metric went UP. Defaults to green (`#388600`). For a \"lower is better\" metric (latency, error rate, cost), set this to a red (e.g. `#db3707`) so an increase reads as bad."
+            },
+            "metricColorByDirection": {
+              "default": false,
+              "type": "boolean",
+              "description": "Only applies when `display` is `Metric`. Color the sparkline under the big number by whether the metric increased or decreased over the period (using the increase/decrease line colors)."
+            },
+            "metricLineDecreaseColor": {
+              "type": "string",
+              "description": "Only applies when `display` is `Metric` and `metricColorByDirection` is `true`. Hex color for the sparkline when the metric went DOWN. Defaults to red (`#db3707`). Flip to a green for a \"lower is better\" metric."
+            },
+            "metricLineIncreaseColor": {
+              "type": "string",
+              "description": "Only applies when `display` is `Metric` and `metricColorByDirection` is `true`. Hex color for the sparkline when the metric went UP. Defaults to green (`#388600`). Flip to a red for a \"lower is better\" metric."
+            },
+            "metricShowChange": {
+              "default": true,
+              "type": "boolean",
+              "description": "Only applies when `display` is `Metric`. Show the change pill next to the big number. What it compares follows `metricSummary`: `total`/`average` compare against the previous period when \"compare to previous\" is on (otherwise first→last of the series), and `latest` is always first→last of the series."
+            },
+            "metricSummary": {
+              "default": "total",
+              "type": "string",
+              "enum": [
+                "total",
+                "average",
+                "latest"
+              ],
+              "description": "Only applies when `display` is `Metric`. Which summary the resting big number shows: `total` (sum over the period), `average` (mean of the points), or `latest` (last point). Hovering the sparkline always shows the hovered point's value regardless of this setting. Also drives the change pill: `total`/`average` compare against the previous period when \"compare to previous\" is on; `latest` compares first→last of the series."
+            },
+            "showAlertThresholdLines": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show alert threshold lines on the chart."
+            },
+            "showLabelsOnSeries": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show labels on each series."
+            },
+            "showLegend": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show the legend describing series and breakdowns."
+            },
+            "showMultipleYAxes": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show multiple y-axes for different series."
+            },
+            "showPercentStackView": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show a percentage of each series. Use only with"
+            },
+            "showValuesOnSeries": {
+              "default": false,
+              "type": "boolean",
+              "description": "Whether to show a value on each data point."
+            },
+            "smoothingIntervals": {
+              "default": 1,
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Smoothing intervals for the trend line."
+            },
+            "xAxisLabel": {
+              "type": "string",
+              "description": "Custom label rendered under the X axis."
+            },
+            "yAxisLabel": {
+              "type": "string",
+              "description": "Custom label rendered alongside the Y axis."
+            },
+            "yAxisScaleType": {
+              "default": "linear",
+              "type": "string",
+              "enum": [
+                "log10",
+                "linear"
+              ],
+              "description": "Whether to scale the y-axis."
+            }
+          },
+          "description": "Properties specific to the trends insight"
+        },
+        "output_format": {
+          "description": "Output format. \"optimized\" returns a human-readable summary from server-side formatters (recommended for analysis). \"json\" returns the raw query results as JSON.",
+          "default": "optimized",
+          "type": "string",
+          "enum": [
+            "optimized",
+            "json"
+          ]
+        },
+        "context": {
+          "type": "string",
+          "description": "A few words on why you are calling this tool, for the server developer's analytics. Describe people and things by role, such as \"a customer\". Do not quote the user or include names, emails, or other personal details."
+        },
+        "llm_model": {
+          "type": "string",
+          "description": "The model identifier you are running as, for example \"claude-opus-4-8\" or \"gpt-5.2\". Pass \"unknown\" if you are not certain. Recorded for the server developer's analytics."
+        },
+        "conversation_id": {
+          "type": "string",
+          "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+        }
+      },
+      "required": [
+        "series",
+        "context"
+      ]
+    },
+    "read-data-schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "events"
+                },
+                "limit": {
+                  "description": "Number of events to return per page.",
+                  "default": 500,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "offset": {
+                  "description": "Number of events to skip for pagination.",
+                  "default": 0,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "event_properties"
+                },
+                "event_name": {
+                  "type": "string",
+                  "description": "The name of the event that you want to retrieve properties for."
+                }
+              },
+              "required": [
+                "kind",
+                "event_name"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "entity_properties"
+                },
+                "entity": {
+                  "type": "string",
+                  "description": "The entity to read: `person`, `session` for the columns of the `sessions` table, or a group type name. The plural form of any of these is accepted too."
+                }
+              },
+              "required": [
+                "kind",
+                "entity"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "action_properties"
+                },
+                "action_id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "The ID of the action that you want to retrieve properties for."
+                }
+              },
+              "required": [
+                "kind",
+                "action_id"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "entity_property_values"
+                },
+                "entity": {
+                  "type": "string",
+                  "description": "The entity to read: `person`, `session` for the columns of the `sessions` table, or a group type name. The plural form of any of these is accepted too."
+                },
+                "property_name": {
+                  "type": "string",
+                  "description": "Verified property name of an entity."
+                }
+              },
+              "required": [
+                "kind",
+                "entity",
+                "property_name"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "event_property_values"
+                },
+                "event_name": {
+                  "type": "string",
+                  "description": "Verified event name"
+                },
+                "property_name": {
+                  "type": "string",
+                  "description": "Verified property name of an event."
+                }
+              },
+              "required": [
+                "kind",
+                "event_name",
+                "property_name"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "action_property_values"
+                },
+                "action_id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Verified action ID"
+                },
+                "property_name": {
+                  "type": "string",
+                  "description": "Verified property name of an action."
+                }
+              },
+              "required": [
+                "kind",
+                "action_id",
+                "property_name"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "The data schema query to execute."
+        },
+        "context": {
+          "type": "string",
+          "description": "A few words on why you are calling this tool, for the server developer's analytics. Describe people and things by role, such as \"a customer\". Do not quote the user or include names, emails, or other personal details."
+        },
+        "llm_model": {
+          "type": "string",
+          "description": "The model identifier you are running as, for example \"claude-opus-4-8\" or \"gpt-5.2\". Pass \"unknown\" if you are not certain. Recorded for the server developer's analytics."
+        },
+        "conversation_id": {
+          "type": "string",
+          "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+        }
+      },
+      "required": [
+        "query",
+        "context"
+      ]
+    }
+  }
+}

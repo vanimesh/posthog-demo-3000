@@ -1,0 +1,512 @@
+{
+  "audit": "compact_description_v2",
+  "tool": "execute-sql",
+  "original_chars": 44506,
+  "v2_chars": 6425,
+  "checks_passed": 14,
+  "checks_total": 14,
+  "results": {
+    "SQL versus typed analytics tools": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "query-trends",
+            "query-funnel",
+            "query-retention"
+          ],
+          "matched": [
+            "query-trends",
+            "query-funnel",
+            "query-retention"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "typed analytics",
+            "custom analytics"
+          ],
+          "matched": [
+            "typed analytics",
+            "custom analytics"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Data catalog discovery": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "metric-list",
+            "metric-describe"
+          ],
+          "matched": [
+            "metric-list",
+            "metric-describe"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "data-catalog-metric-run"
+          ],
+          "matched": [
+            "data-catalog-metric-run"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "noncanonical",
+            "non-canonical"
+          ],
+          "matched": [
+            "noncanonical"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Schema discovery": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "read-data-schema"
+          ],
+          "matched": [
+            "read-data-schema"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "information_schema.tables",
+            "information_schema"
+          ],
+          "matched": [
+            "information_schema.tables",
+            "information_schema"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "columns",
+            "relationships",
+            "data_types"
+          ],
+          "matched": [
+            "columns",
+            "relationships",
+            "data_types"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Schema connection limitations": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "connectionId",
+            "connection id"
+          ],
+          "matched": [
+            "connectionId"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "certification"
+          ],
+          "matched": [
+            "certification"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "HogQL syntax differences": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "count()",
+            "count(*)"
+          ],
+          "matched": [
+            "count()",
+            "count(*)"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "uniq(person_id)",
+            "distinct_id"
+          ],
+          "matched": [
+            "uniq(person_id)",
+            "distinct_id"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "lagInFrame",
+            "leadInFrame"
+          ],
+          "matched": [
+            "lagInFrame",
+            "leadInFrame"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "splitByChar",
+            "splitByString"
+          ],
+          "matched": [
+            "splitByChar",
+            "splitByString"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "JOIN restrictions": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "cross join",
+            "cross join"
+          ],
+          "matched": [
+            "cross join",
+            "cross join"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "inequality",
+            "join conditions"
+          ],
+          "matched": [
+            "inequality",
+            "join conditions"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "where clause",
+            "where"
+          ],
+          "matched": [
+            "where clause",
+            "where"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Document embedding constraints": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "model_name"
+          ],
+          "matched": [
+            "model_name"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "text-embedding-3-small",
+            "1536"
+          ],
+          "matched": [
+            "text-embedding-3-small",
+            "1536"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "text-embedding-3-large",
+            "3072"
+          ],
+          "matched": [
+            "text-embedding-3-large",
+            "3072"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "cosineDistance",
+            "embedText"
+          ],
+          "matched": [
+            "cosineDistance",
+            "embedText"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Materialized view freshness": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "last refresh",
+            "refresh information"
+          ],
+          "matched": [
+            "last refresh",
+            "refresh information"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "incomplete data",
+            "refresh day"
+          ],
+          "matched": [
+            "incomplete data",
+            "refresh day"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "underlying source",
+            "source"
+          ],
+          "matched": [
+            "underlying source",
+            "source"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Query performance": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "timestamp",
+            "time range"
+          ],
+          "matched": [
+            "timestamp",
+            "time range"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "high-cardinality",
+            "cardinality"
+          ],
+          "matched": [
+            "high-cardinality",
+            "cardinality"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "selective filters",
+            "select only"
+          ],
+          "matched": [
+            "selective filters",
+            "select only"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Result limits and pagination": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "100 rows",
+            "100"
+          ],
+          "matched": [
+            "100 rows",
+            "100"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "500 rows",
+            "500"
+          ],
+          "matched": [
+            "500 rows",
+            "500"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "keyset pagination"
+          ],
+          "matched": [
+            "keyset pagination"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "50000",
+            "50,000"
+          ],
+          "matched": [
+            "50000"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Memory failure recovery": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "retry once",
+            "retry"
+          ],
+          "matched": [
+            "retry once",
+            "retry"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "parallel retries",
+            "parallel"
+          ],
+          "matched": [
+            "parallel retries",
+            "parallel"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "distinct counts"
+          ],
+          "matched": [
+            "distinct counts"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "SQL editor and API constraints": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "sql editor",
+            "sql editor insight"
+          ],
+          "matched": [
+            "sql editor",
+            "sql editor insight"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "offset",
+            "personal api keys"
+          ],
+          "matched": [
+            "offset",
+            "personal api keys"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Observability data-plane guidance": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "posthog.ai_events",
+            "ai_events"
+          ],
+          "matched": [
+            "posthog.ai_events",
+            "ai_events"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "trace_spans",
+            "posthog.metrics"
+          ],
+          "matched": [
+            "trace_spans",
+            "posthog.metrics"
+          ],
+          "passed": true
+        }
+      ]
+    },
+    "Large result handling": {
+      "passed": true,
+      "groups": [
+        {
+          "alternatives": [
+            "large json",
+            "trace fields"
+          ],
+          "matched": [
+            "large json",
+            "trace fields"
+          ],
+          "passed": true
+        },
+        {
+          "alternatives": [
+            "narrow",
+            "filter"
+          ],
+          "matched": [
+            "narrow",
+            "filter"
+          ],
+          "passed": true
+        }
+      ]
+    }
+  },
+  "semantic_equivalence_proven": false,
+  "production_modified": false,
+  "gemini_api_called": false
+}

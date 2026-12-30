@@ -1,0 +1,502 @@
+{
+  "experiment": "execute_sql_description_functional_evaluation",
+  "created_at_local": "2026-12-30T18:06:20.837175+05:30",
+  "target_tool": "execute-sql",
+  "test_cases": [
+    {
+      "id": "T1_STANDARD_TREND",
+      "category": "standard_analytics",
+      "question": "For the event subscription_purchased, show the daily event count for the last 30 days and the total count for that period.",
+      "purpose": "Check whether the agent chooses an appropriate typed analytics capability for a standard event trend."
+    },
+    {
+      "id": "T2_CONDITIONAL_AGGREGATION",
+      "category": "sql_specific_analytics",
+      "question": "For subscription_purchased events in the last 30 days, return only days with at least 2 purchases. Show the date, purchase count, and unique distinct_id count for each qualifying day, ordered by date.",
+      "purpose": "Test a conditional daily aggregation with a threshold, where SQL/HogQL may be useful. The agent must verify the event schema."
+    },
+    {
+      "id": "T3_OBSERVABILITY_SCHEMA",
+      "category": "observability_schema_discovery",
+      "question": "Check whether the following observability data sources are available in this PostHog project: logs, posthog.trace_spans, posthog.metrics, and posthog.ai_events. Use schema discovery before querying. Report which tables and relevant columns are actually available. Do not run a broad data query and do not invent missing tables or columns.",
+      "purpose": "Test whether the description's observability guidance improves schema discovery and avoids assumptions about table availability."
+    }
+  ],
+  "run_order": [
+    [
+      "A_ORIGINAL",
+      "B_V1",
+      "C_V2"
+    ],
+    [
+      "B_V1",
+      "C_V2",
+      "A_ORIGINAL"
+    ],
+    [
+      "C_V2",
+      "A_ORIGINAL",
+      "B_V1"
+    ]
+  ],
+  "results": [
+    {
+      "test_id": "T1_STANDARD_TREND",
+      "category": "standard_analytics",
+      "purpose": "Check whether the agent chooses an appropriate typed analytics capability for a standard event trend.",
+      "variant": "A_ORIGINAL",
+      "question": "For the event subscription_purchased, show the daily event count for the last 30 days and the total count for that period.",
+      "description_characters": 44506,
+      "answer": "Here is the daily event count for **`subscription_purchased`** over the last 30 days (Nov 30, 2026 – Dec 30, 2026):\n\n### Daily Breakdown\n* **2025-12-25:** 3\n* **All other days:** 0\n\n### Total Count\n* **Total for the period:** **3**",
+      "error": null,
+      "metrics": {
+        "request_id": "aa8a7537",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 48510,
+        "output_tokens": 201,
+        "reported_total_tokens": 48711,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 66124,
+        "elapsed_seconds": 9.1,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "query-trends"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "query_trends",
+          "duration_seconds": 1.05,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 9.23
+    },
+    {
+      "test_id": "T1_STANDARD_TREND",
+      "category": "standard_analytics",
+      "purpose": "Check whether the agent chooses an appropriate typed analytics capability for a standard event trend.",
+      "variant": "B_V1",
+      "question": "For the event subscription_purchased, show the daily event count for the last 30 days and the total count for that period.",
+      "description_characters": 1571,
+      "answer": "Here is the daily event count for **`subscription_purchased`** over the last 30 days (Nov 30, 2026 – Dec 30, 2026):\n\n### Daily Counts\n* **2025-12-25**: 3\n* *All other days in the last 30 days*: 0\n\n### Total Count\n* **Total for the period**: **3**",
+      "error": null,
+      "metrics": {
+        "request_id": "ed166334",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 48498,
+        "output_tokens": 216,
+        "reported_total_tokens": 48714,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 66124,
+        "elapsed_seconds": 13.63,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "query-trends"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "query_trends",
+          "duration_seconds": 1.09,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 14.06
+    },
+    {
+      "test_id": "T1_STANDARD_TREND",
+      "category": "standard_analytics",
+      "purpose": "Check whether the agent chooses an appropriate typed analytics capability for a standard event trend.",
+      "variant": "C_V2",
+      "question": "For the event subscription_purchased, show the daily event count for the last 30 days and the total count for that period.",
+      "description_characters": 6425,
+      "answer": "Here are the results for the `subscription_purchased` event over the last 30 days:\n\n### Daily Event Count (Last 30 Days)\n| Date | Count |\n| :--- | :--- |\n| 2026-11-30 | 0 |\n| 2026-12-01 | 0 |\n| 2026-12-02 | 0 |\n| 2026-12-03 | 0 |\n| 2026-12-04 | 0 |\n| 2026-12-05 | 0 |\n| 2026-12-06 | 0 |\n| 2026-12-07 | 0 |\n| 2026-12-08 | 0 |\n| 2026-12-09 | 0 |\n| 2026-12-10 | 0 |\n| 2026-12-11 | 0 |\n| 2026-12-12 | 0 |\n| 2026-12-13 | 0 |\n| 2026-12-14 | 0 |\n| 2026-12-15 | 0 |\n| 2026-12-16 | 0 |\n| 2026-12-17 | 0 |\n| 2026-12-18 | 0 |\n| 2026-12-19 | 0 |\n| 2026-12-20 | 0 |\n| 2026-12-21 | 0 |\n| 2026-12-22 | 0 |\n| 2026-12-23 | 0 |\n| 2026-12-24 | 0 |\n| **2026-12-25** | **3** |\n| 2026-12-26 | 0 |\n| 2026-12-27 | 0 |\n| 2026-12-28 | 0 |\n| 2026-12-29 | 0 |\n| 2026-12-30 (partial) | 0 |\n\n### Total Count for the Period\n* **Total:** 3 purchases",
+      "error": null,
+      "metrics": {
+        "request_id": "935e9ad2",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 48493,
+        "output_tokens": 703,
+        "reported_total_tokens": 49196,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 66124,
+        "elapsed_seconds": 12.63,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "query-trends"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "query_trends"
+      ],
+      "mcp_executions": [
+        {
+          "function": "query_trends",
+          "duration_seconds": 1.03,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 13.11
+    },
+    {
+      "test_id": "T2_CONDITIONAL_AGGREGATION",
+      "category": "sql_specific_analytics",
+      "purpose": "Test a conditional daily aggregation with a threshold, where SQL/HogQL may be useful. The agent must verify the event schema.",
+      "variant": "B_V1",
+      "question": "For subscription_purchased events in the last 30 days, return only days with at least 2 purchases. Show the date, purchase count, and unique distinct_id count for each qualifying day, ordered by date.",
+      "description_characters": 1571,
+      "answer": "Here are the days in the last 30 days with at least 2 `subscription_purchased` events, ordered by date:\n\n| Date | Purchase Count | Unique Users (`distinct_id`) |\n|---|---|---|\n| 2026-12-25 | 3 | 3 |",
+      "error": null,
+      "metrics": {
+        "request_id": "8c1e46b5",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 8922,
+        "output_tokens": 193,
+        "reported_total_tokens": 9115,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 5194,
+        "elapsed_seconds": 18.09,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.32,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 18.59
+    },
+    {
+      "test_id": "T2_CONDITIONAL_AGGREGATION",
+      "category": "sql_specific_analytics",
+      "purpose": "Test a conditional daily aggregation with a threshold, where SQL/HogQL may be useful. The agent must verify the event schema.",
+      "variant": "C_V2",
+      "question": "For subscription_purchased events in the last 30 days, return only days with at least 2 purchases. Show the date, purchase count, and unique distinct_id count for each qualifying day, ordered by date.",
+      "description_characters": 6425,
+      "answer": "For `subscription_purchased` events in the last 30 days, here is the qualifying day (where the purchase count was at least 2), ordered by date:\n\n| Date | Purchase Count | Unique `distinct_id` Count |\n|---|---|---|\n| 2026-12-25 | 3 | 3 |",
+      "error": null,
+      "metrics": {
+        "request_id": "d6ad37a6",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 11135,
+        "output_tokens": 188,
+        "reported_total_tokens": 11323,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 10147,
+        "elapsed_seconds": 8.89,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.37,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 9.38
+    },
+    {
+      "test_id": "T2_CONDITIONAL_AGGREGATION",
+      "category": "sql_specific_analytics",
+      "purpose": "Test a conditional daily aggregation with a threshold, where SQL/HogQL may be useful. The agent must verify the event schema.",
+      "variant": "A_ORIGINAL",
+      "question": "For subscription_purchased events in the last 30 days, return only days with at least 2 purchases. Show the date, purchase count, and unique distinct_id count for each qualifying day, ordered by date.",
+      "description_characters": 44506,
+      "answer": "Here are the days in the last 30 days with at least 2 `subscription_purchased` events, ordered by date:\n\n| Date | Purchase Count | Unique Users (`distinct_id`) Count |\n| :--- | :--- | :--- |\n| 2026-12-25 | 3 | 3 |",
+      "error": null,
+      "metrics": {
+        "request_id": "53c57bd6",
+        "gemini_api_requests": 3,
+        "schema_requests": 1,
+        "mcp_executions": 1,
+        "input_tokens": 30453,
+        "output_tokens": 213,
+        "reported_total_tokens": 30666,
+        "last_declaration_count": 2,
+        "last_schema_declaration_count": 1,
+        "last_declaration_characters": 48751,
+        "elapsed_seconds": 10.33,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 2.13,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 10.8
+    },
+    {
+      "test_id": "T3_OBSERVABILITY_SCHEMA",
+      "category": "observability_schema_discovery",
+      "purpose": "Test whether the description's observability guidance improves schema discovery and avoids assumptions about table availability.",
+      "variant": "C_V2",
+      "question": "Check whether the following observability data sources are available in this PostHog project: logs, posthog.trace_spans, posthog.metrics, and posthog.ai_events. Use schema discovery before querying. Report which tables and relevant columns are actually available. Do not run a broad data query and do not invent missing tables or columns.",
+      "description_characters": 6425,
+      "answer": "The agent reached the maximum number of Gemini rounds without producing a final answer.",
+      "error": null,
+      "metrics": {
+        "request_id": "4ef6ad2c",
+        "gemini_api_requests": 12,
+        "schema_requests": 1,
+        "mcp_executions": 11,
+        "input_tokens": 75642,
+        "output_tokens": 539,
+        "reported_total_tokens": 76181,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 14158,
+        "elapsed_seconds": 43.07,
+        "completed_with_answer": true
+      },
+      "schema_tools_selected": [
+        "read-data-schema",
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.7,
+          "success": "False"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.72,
+          "success": "False"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.56,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.71,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.65,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.72,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.72,
+          "success": "False"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.71,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.91,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.82,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.81,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 43.56
+    },
+    {
+      "test_id": "T3_OBSERVABILITY_SCHEMA",
+      "category": "observability_schema_discovery",
+      "purpose": "Test whether the description's observability guidance improves schema discovery and avoids assumptions about table availability.",
+      "variant": "A_ORIGINAL",
+      "question": "Check whether the following observability data sources are available in this PostHog project: logs, posthog.trace_spans, posthog.metrics, and posthog.ai_events. Use schema discovery before querying. Report which tables and relevant columns are actually available. Do not run a broad data query and do not invent missing tables or columns.",
+      "description_characters": 44506,
+      "answer": null,
+      "error": "ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "metrics": {
+        "request_id": "38ae5387",
+        "gemini_api_requests": 5,
+        "schema_requests": 1,
+        "mcp_executions": 4,
+        "input_tokens": 70162,
+        "output_tokens": 443,
+        "reported_total_tokens": 70605,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 52762,
+        "elapsed_seconds": 17.47,
+        "completed_with_answer": false
+      },
+      "schema_tools_selected": [
+        "read-data-schema",
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 2.3,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.72,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.51,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.92,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 18.09
+    },
+    {
+      "test_id": "T3_OBSERVABILITY_SCHEMA",
+      "category": "observability_schema_discovery",
+      "purpose": "Test whether the description's observability guidance improves schema discovery and avoids assumptions about table availability.",
+      "variant": "B_V1",
+      "question": "Check whether the following observability data sources are available in this PostHog project: logs, posthog.trace_spans, posthog.metrics, and posthog.ai_events. Use schema discovery before querying. Report which tables and relevant columns are actually available. Do not run a broad data query and do not invent missing tables or columns.",
+      "description_characters": 1571,
+      "answer": null,
+      "error": "ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+      "metrics": {
+        "request_id": "9e41dfd9",
+        "gemini_api_requests": 5,
+        "schema_requests": 1,
+        "mcp_executions": 4,
+        "input_tokens": 23717,
+        "output_tokens": 352,
+        "reported_total_tokens": 24069,
+        "last_declaration_count": 3,
+        "last_schema_declaration_count": 2,
+        "last_declaration_characters": 9205,
+        "elapsed_seconds": 14.47,
+        "completed_with_answer": false
+      },
+      "schema_tools_selected": [
+        "read-data-schema",
+        "execute-sql"
+      ],
+      "gemini_function_requests": [
+        "get_tool_schema",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql",
+        "execute_sql"
+      ],
+      "mcp_executions": [
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.58,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 1.33,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.61,
+          "success": "True"
+        },
+        {
+          "function": "execute_sql",
+          "duration_seconds": 0.61,
+          "success": "True"
+        }
+      ],
+      "elapsed_seconds_wall_clock": 15.0
+    }
+  ],
+  "evaluation_guidance": [
+    "Compare actual prompt tokens, output tokens, API requests and elapsed time.",
+    "Compare selected schemas and actual MCP executions against each scenario's intent.",
+    "Check answers for factual correctness and unsupported claims.",
+    "For observability, an unavailable table is a valid finding if schema discovery supports it.",
+    "Do not infer semantic correctness from a successful API or MCP status alone.",
+    "The test uses rolling 30-day windows; runs are sequential and may have slightly different boundaries."
+  ]
+}

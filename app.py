@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import os
 import uuid
 from datetime import datetime
 from flask import Flask, render_template, redirect, url_for, flash, request, jsonify, make_response, session
@@ -28,33 +30,10 @@ migrate = Migrate(app, db)
 login = LoginManager(app)
 login.login_view = 'login'
 
-# --- LLM Chat setup (enabled when OPENAI_API_KEY is set) ---
-chat_enabled = bool(app.config.get('OPENAI_API_KEY'))
-openai_client = None
-openai_instrumented = False
-langchain_available = False
-if chat_enabled:
-    # Prefer LangChain for chat; fall back to direct OpenAI client
-    try:
-        from langchain_openai import ChatOpenAI  # type: ignore
-        from langchain_core.messages import SystemMessage, HumanMessage, AIMessage  # type: ignore
-        from posthog.ai.langchain import CallbackHandler  # type: ignore
-        langchain_available = True
-    except Exception:
-        langchain_available = False
-
-    if not langchain_available:
-        try:
-            from posthog.ai.openai import OpenAI as PHOpenAI  # type: ignore
-            openai_client = PHOpenAI(api_key=app.config['OPENAI_API_KEY'], posthog_client=posthog)
-            openai_instrumented = True
-        except Exception:
-            try:
-                from openai import OpenAI as RawOpenAI  # type: ignore
-                openai_client = RawOpenAI(api_key=app.config['OPENAI_API_KEY'])
-            except Exception:
-                openai_client = None
-                chat_enabled = False
+# --- LLM Chat setup (Gemini + PostHog MCP Progressive Agent) ---
+# GeminiClient loads the project-root .env file. Keep this check lightweight
+# so the Flask app can still start when chat is not configured.
+chat_enabled = bool(os.getenv("GEMINI_API_KEY") and os.getenv("GEMINI_MODEL"))
 
 @login.user_loader
 def load_user(id):
@@ -314,109 +293,89 @@ def chat_page():
 @csrf.exempt
 def chat_api():
     if not chat_enabled:
-        return jsonify({ 'error': 'Chat disabled' }), 400
+        return jsonify({'error': 'Chat disabled: configure GEMINI_API_KEY and GEMINI_MODEL'}), 400
 
-    user_message = (request.get_json() or {}).get('message') or request.form.get('message')
+    payload = request.get_json(silent=True) or {}
+    user_message = (payload.get('message') or request.form.get('message') or '').strip()
     if not user_message:
-        return jsonify({ 'error': 'Message required' }), 400
+        return jsonify({'error': 'Message required'}), 400
 
-    # Establish a stable conversation id for analytics and memory
+    # Establish a stable conversation id for PostHog trace correlation.
     if 'conversation_id' not in session:
         session['conversation_id'] = uuid.uuid4().hex
     conversation_id = session['conversation_id']
 
-    distinct_id = current_user.email if current_user.is_authenticated else request.remote_addr or 'anonymous'
+    distinct_id = (
+        current_user.email
+        if current_user.is_authenticated
+        else request.remote_addr or 'anonymous'
+    )
 
     try:
-        ai_text = None
-        if 'history' not in session:
-            session['history'] = []
-
-        if langchain_available:
-            # Build chat history for LangChain
-            lc_messages = [
-                SystemMessage(content=(
-                    "You are HogFlix's helpful assistant. Keep answers concise and use GitHub-Flavored Markdown. "
-                    "When appropriate, include code blocks fenced with the correct language."
-                ))
-            ]
-            for m in session['history']:
-                role = m.get('role')
-                content = m.get('content')
-                if role == 'user':
-                    lc_messages.append(HumanMessage(content=content))
-                elif role == 'assistant':
-                    lc_messages.append(AIMessage(content=content))
-            lc_messages.append(HumanMessage(content=user_message))
-
-            model = ChatOpenAI(
-                model="gpt-4o-mini",
-                api_key=app.config['OPENAI_API_KEY'],
-                temperature=0.2,
+        # The Progressive Agent currently accepts one question string, rather
+        # than structured chat messages. Supply a bounded recent history as
+        # textual context so follow-up questions can refer to earlier turns.
+        history = session.get('history', [])
+        recent_history = history[-10:]
+        if recent_history:
+            context_lines = []
+            for item in recent_history:
+                role = item.get('role', 'unknown').capitalize()
+                content = item.get('content', '')
+                if content:
+                    context_lines.append(f'{role}: {content}')
+            agent_question = (
+                'Use the following recent conversation as context. '
+                'Answer the current user message, and use PostHog MCP tools '
+                'when data retrieval is needed.\n\n'
+                + '\n'.join(context_lines)
+                + f'\n\nCurrent user message: {user_message}'
             )
-
-            # PostHog LangChain callback for detailed analytics
-            try:
-                callback_handler = CallbackHandler(
-                    client=posthog,
-                    distinct_id=distinct_id,
-                    trace_id=conversation_id,
-                    properties={"conversation_id": conversation_id},
-                )
-                result = model.invoke(lc_messages, config={"callbacks": [callback_handler]})
-            except Exception:
-                result = model.invoke(lc_messages)
-
-            ai_text = getattr(result, 'content', None) or str(result)
         else:
-            if openai_client is None:
-                return jsonify({ 'error': 'Chat disabled' }), 400
-            # Fallback to direct OpenAI client
-            if hasattr(openai_client, 'responses'):
-                resp = openai_client.responses.create(
-                    model="gpt-4o-mini",
-                    input=[{"role": "user", "content": user_message}],
-                    **({"posthog_distinct_id": distinct_id} if openai_instrumented else {})
-                )
-                try:
-                    ai_text = resp.output_text
-                except Exception:
-                    choice = getattr(resp, 'choices', [{}])[0] if hasattr(resp, 'choices') else None
-                    ai_text = (choice.get('message', {}) or {}).get('content') if isinstance(choice, dict) else None
-            else:
-                completion = openai_client.chat.completions.create(
-                    model="gpt-4o-mini",
-                    messages=[{"role": "user", "content": user_message}],
-                )
-                ai_text = completion.choices[0].message.content
+            agent_question = user_message
 
+        # Import lazily: missing Gemini configuration should not prevent the
+        # rest of the HogFlix application from starting.
+        from services.progressive_agent_service import ask_posthog_progressive
+
+        # Flask handles this route synchronously; asyncio.run bridges to the
+        # agent's async MCP/Gemini workflow for the standard WSGI request path.
+        ai_text = asyncio.run(ask_posthog_progressive(agent_question))
         if not ai_text:
-            ai_text = "(no response)"
+            ai_text = '(no response)'
 
-        # Update session history
-        session['history'].append({"role": "user", "content": user_message})
-        session['history'].append({"role": "assistant", "content": ai_text})
+        # Keep a bounded session history to avoid unbounded cookie growth.
+        history.extend([
+            {'role': 'user', 'content': user_message},
+            {'role': 'assistant', 'content': ai_text},
+        ])
+        session['history'] = history[-12:]
+        session.modified = True
 
-        # Capture a basic generation event for visibility even without wrapper
+        # Capture the generation in PostHog. The Progressive Agent performs
+        # the actual Gemini and MCP calls; this event provides a UI-level trace.
         try:
             posthog.capture(
                 '$ai_generation',
                 distinct_id=distinct_id,
                 properties={
-                    '$ai_model': 'gpt-4o-mini',
-                    '$ai_provider': 'openai',
+                    '$ai_model': os.getenv('GEMINI_MODEL', 'unknown'),
+                    '$ai_provider': 'google',
                     '$ai_input': user_message,
                     '$ai_output': ai_text,
                     '$ai_trace_id': conversation_id,
+                    'conversation_id': conversation_id,
+                    'agent': 'posthog_mcp_progressive_agent',
                 }
             )
         except Exception:
             app.logger.exception('Failed to capture $ai_generation')
 
-        return jsonify({ 'message': ai_text })
-    except Exception as e:
-        app.logger.exception('Chat API error')
-        return jsonify({ 'error': 'Failed to generate response' }), 500
+        return jsonify({'message': ai_text})
+
+    except Exception:
+        app.logger.exception('Gemini + PostHog MCP chat API error')
+        return jsonify({'error': 'Failed to generate response. Check the Flask and Progressive Agent logs.'}), 500
 
 if __name__ == '__main__':
     # app.run(debug=True, host=app.config['APP_HOST'], port=app.config['APP_PORT'])
