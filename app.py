@@ -13,6 +13,10 @@ from flask_wtf.csrf import CSRFProtect
 from posthog import Posthog
 import requests
 from dotenv import load_dotenv
+from services.access_control_service import (
+    AccessControlService,
+    PostHogApiProjectAccessProvider,
+)
 
 load_dotenv()
 
@@ -46,6 +50,16 @@ POSTHOG_ORGANIZATION_ID = (
 )
 
 PH_PERSONAL_API_KEY = os.getenv("PH_PERSONAL_API_KEY")
+
+project_access_provider = PostHogApiProjectAccessProvider(
+    api_base=POSTHOG_API_BASE,
+    organization_id=POSTHOG_ORGANIZATION_ID,
+    api_key=PH_PERSONAL_API_KEY,
+)
+
+access_control_service = AccessControlService(
+    provider=project_access_provider
+)
 @login.user_loader
 def load_user(id):
     return db.session.get(User, int(id))
@@ -293,101 +307,30 @@ def feature_flags():
     return render_template('feature_flags.html')
 
 
-def get_posthog_projects_for_email(email):
-    if not PH_PERSONAL_API_KEY:
-        raise RuntimeError("PH_PERSONAL_API_KEY is missing")
-
-    headers = {
-        "Authorization": f"Bearer {PH_PERSONAL_API_KEY}",
-        "Content-Type": "application/json",
-    }
-
-    with requests.Session() as client:
-        client.headers.update(headers)
-
-        # Find the organisation membership.
-        response = client.get(
-            f"{POSTHOG_API_BASE}/api/organizations/"
-            f"{POSTHOG_ORGANIZATION_ID}/members/",
-            params={"search": email, "limit": 100},
-            timeout=30,
-        )
-        response.raise_for_status()
-
-        members = response.json().get("results", [])
-
-        matching_members = [
-            member for member in members
-            if member.get("user", {}).get("email", "").lower()
-            == email.lower()
-        ]
-
-        if not matching_members:
-            return []
-
-        if len(matching_members) != 1:
-            raise RuntimeError("Ambiguous PostHog membership")
-
-        membership_id = matching_members[0]["id"]
-
-        # Retrieve project access.
-        response = client.get(
-            f"{POSTHOG_API_BASE}/api/organizations/"
-            f"{POSTHOG_ORGANIZATION_ID}/members/project_access/",
-            timeout=30,
-        )
-        response.raise_for_status()
-
-        access_records = response.json().get("results", [])
-
-        matching_access = next(
-            (
-                item for item in access_records
-                if item.get("organization_membership_id")
-                == membership_id
-            ),
-            None,
-        )
-
-        if not matching_access:
-            return []
-
-        return [
-            {
-                "project_id": project["team_id"],
-                "project_name": project["team_name"],
-                "access_level": project["access_level"],
-            }
-            for project in matching_access.get("projects", [])
-        ]
 @app.route("/api/posthog/projects", methods=["GET"])
 @login_required
 def posthog_projects_api():
     try:
-        projects = get_posthog_projects_for_email(
+        projects = access_control_service.get_accessible_projects(
             current_user.email
         )
-
-        return jsonify({
-            "success": True,
-            "projects": projects,
-        })
+        return jsonify({"success": True, "projects": projects})
 
     except requests.RequestException:
         app.logger.exception("PostHog API request failed")
-
         return jsonify({
             "success": False,
-            "error": "Unable to retrieve PostHog projects."
+            "error": "Unable to retrieve PostHog projects.",
         }), 502
 
     except Exception:
         app.logger.exception("Project discovery failed")
-
         return jsonify({
             "success": False,
-            "error": "Project discovery failed."
+            "error": "Project discovery failed.",
         }), 500
+
+
 # --- Chat routes ---
 @app.route('/chat', methods=['GET'])
 @login_required
@@ -408,6 +351,39 @@ def chat_api():
     user_message = (payload.get('message') or request.form.get('message') or '').strip()
     if not user_message:
         return jsonify({'error': 'Message required'}), 400
+
+    # Validate the selected project on the server for every chat request.
+    raw_project_id = payload.get("project_id")
+
+    try:
+        project_id = int(raw_project_id)
+        if project_id <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Please select a valid PostHog project."
+        }), 400
+
+    try:
+        has_access = access_control_service.has_project_access(
+            current_user.email,
+            project_id,
+        )
+    except requests.RequestException:
+        app.logger.exception("Project access validation failed")
+        return jsonify({
+            "error": "Unable to validate project access."
+        }), 502
+    except Exception:
+        app.logger.exception("Project access validation failed")
+        return jsonify({
+            "error": "Project access validation failed."
+        }), 500
+
+    if not has_access:
+        return jsonify({
+            "error": "You do not have access to the selected project."
+        }), 403
 
     # Establish a stable conversation id for PostHog trace correlation.
     if 'conversation_id' not in session:
@@ -449,7 +425,7 @@ def chat_api():
 
         # Flask handles this route synchronously; asyncio.run bridges to the
         # agent's async MCP/Gemini workflow for the standard WSGI request path.
-        ai_text = asyncio.run(ask_posthog_progressive(agent_question))
+        ai_text = asyncio.run(ask_posthog_progressive(agent_question, project_id))
         if not ai_text:
             ai_text = '(no response)'
 

@@ -1,141 +1,343 @@
-
 {% extends "base.html" %}
-
 {% block title %}Chat{% endblock %}
 
 {% block content %}
+<style>
+    /* Markdown formatting inside assistant responses */
+    #chatMessages .assistant-message p {
+        margin-bottom: 0.65rem;
+    }
 
-<div class="container mt-4">
+    #chatMessages .assistant-message p:last-child {
+        margin-bottom: 0;
+    }
 
-    <h2>HogFlix Chat</h2>
+    #chatMessages .assistant-message h1,
+    #chatMessages .assistant-message h2,
+    #chatMessages .assistant-message h3,
+    #chatMessages .assistant-message h4 {
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
 
-    <div class="card p-3 mb-4">
-        <label for="posthog-project" class="form-label">
-            Select PostHog Project
-        </label>
+    #chatMessages .assistant-message ul,
+    #chatMessages .assistant-message ol {
+        padding-left: 1.5rem;
+        margin-bottom: 0.75rem;
+    }
 
-        <select id="posthog-project"
-                class="form-select"
-                disabled>
-            <option value="">Loading projects...</option>
-        </select>
+    #chatMessages .assistant-message pre {
+        padding: 0.8rem;
+        border-radius: 0.4rem;
+        overflow-x: auto;
+        background: #e9ecef;
+    }
 
-        <div id="project-status" class="form-text mt-2">
+    #chatMessages .assistant-message code {
+        padding: 0.1rem 0.3rem;
+        border-radius: 0.25rem;
+        background: #e9ecef;
+    }
+
+    #chatMessages .assistant-message pre code {
+        padding: 0;
+        background: transparent;
+    }
+
+    #chatMessages .assistant-message blockquote {
+        margin: 0.75rem 0;
+        padding: 0.5rem 0.9rem;
+        border-left: 3px solid #adb5bd;
+        background: #f1f3f5;
+    }
+
+    #chatMessages .assistant-message table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.75rem 0;
+    }
+
+    #chatMessages .assistant-message th,
+    #chatMessages .assistant-message td {
+        border: 1px solid #dee2e6;
+        padding: 0.45rem;
+        text-align: left;
+    }
+</style>
+
+<div class="container py-4" style="max-width: 960px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">HogFlix Chat</h2>
+            <p class="text-muted mb-0">Ask questions about your PostHog analytics.</p>
         </div>
     </div>
 
-    <div id="chat-area">
-        {% if not chat_enabled %}
-            <div class="alert alert-warning">
-                Chat is disabled. Configure GEMINI_API_KEY
-                and GEMINI_MODEL in .env.
+    {% if not chat_enabled %}
+        <div class="alert alert-warning" role="alert">
+            Chat is disabled. Configure <code>GEMINI_API_KEY</code> and
+            <code>GEMINI_MODEL</code> in your <code>.env</code> file.
+        </div>
+    {% else %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <label for="projectSelect" class="form-label fw-semibold">
+                    Select PostHog Project
+                </label>
+                <select id="projectSelect" class="form-select" disabled>
+                    <option value="">Loading projects...</option>
+                </select>
+                <div id="projectStatus" class="form-text" aria-live="polite">
+                    Retrieving projects available to your account.
+                </div>
             </div>
-        {% else %}
-            <p>
-                Selected project:
-                <span id="selected-project">None</span>
-            </p>
-        {% endif %}
-    </div>
+        </div>
 
+        <div class="card">
+            <div id="chatMessages"
+                 class="card-body"
+                 style="min-height: 360px; max-height: 560px; overflow-y: auto;"
+                 aria-live="polite">
+                <div class="text-muted" id="chatWelcome">
+                    Select a project to start chatting.
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <form id="chatForm">
+                    <div class="input-group">
+                        <textarea
+                            id="messageInput"
+                            class="form-control"
+                            rows="2"
+                            placeholder="Ask a question about your PostHog data..."
+                            aria-label="Your message"
+                            disabled
+                            required
+                        ></textarea>
+                        <button id="sendButton" class="btn btn-primary"
+                                type="submit" disabled>
+                            Send
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        Your question will run against the selected project.
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
 </div>
-
 {% endblock %}
 
 {% block scripts %}
+{% if chat_enabled %}
+<!-- Marked converts Markdown to HTML; DOMPurify sanitises the generated HTML. -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", () => {
+    const projectSelect = document.getElementById("projectSelect");
+    const projectStatus = document.getElementById("projectStatus");
+    const chatForm = document.getElementById("chatForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const chatMessages = document.getElementById("chatMessages");
 
-    const projectSelect =
-        document.getElementById("posthog-project");
+    let selectedProjectId = null;
+    let isSending = false;
 
-    const projectStatus =
-        document.getElementById("project-status");
+    function renderAssistantMarkdown(element, markdown) {
+        const source = markdown || "(no response)";
 
-    const selectedProject =
-        document.getElementById("selected-project");
+        // Fall back to safe plain text if either library did not load.
+        if (typeof marked === "undefined" || typeof DOMPurify === "undefined") {
+            element.textContent = source;
+            return;
+        }
+
+        const renderedHtml = marked.parse(source, {
+            gfm: true,
+            breaks: true
+        });
+
+        element.innerHTML = DOMPurify.sanitize(renderedHtml);
+    }
+
+    function appendMessage(role, text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = role === "user"
+            ? "d-flex justify-content-end mb-3"
+            : "d-flex justify-content-start mb-3";
+
+        const bubble = document.createElement("div");
+        bubble.className = role === "user"
+            ? "p-3 rounded bg-primary text-white"
+            : "p-3 rounded bg-light text-dark";
+        bubble.style.maxWidth = "85%";
+
+        if (role === "assistant") {
+            bubble.classList.add("assistant-message");
+            renderAssistantMarkdown(bubble, text);
+        } else {
+            bubble.style.whiteSpace = "pre-wrap";
+            bubble.textContent = text;
+        }
+
+        wrapper.appendChild(bubble);
+        chatMessages.appendChild(wrapper);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return bubble;
+    }
+
+    function updateChatAvailability() {
+        const ready = Boolean(selectedProjectId);
+        messageInput.disabled = !ready || isSending;
+        sendButton.disabled = !ready || isSending;
+    }
 
     async function loadProjects() {
-
-        projectStatus.textContent =
-            "Fetching your permitted projects...";
+        projectSelect.disabled = true;
+        projectStatus.textContent = "Retrieving projects available to your account.";
 
         try {
-            const response = await fetch(
-                "/api/posthog/projects"
-            );
+            const response = await fetch("/api/posthog/projects", {
+                method: "GET",
+                headers: { "Accept": "application/json" },
+                credentials: "same-origin"
+            });
 
             const data = await response.json();
 
             if (!response.ok || !data.success) {
-                throw new Error(
-                    data.error || "Project loading failed"
-                );
+                throw new Error(data.error || "Unable to retrieve projects.");
             }
 
-            projectSelect.innerHTML = "";
+            projectSelect.replaceChildren();
 
-            if (!data.projects || data.projects.length === 0) {
-                projectSelect.innerHTML =
-                    '<option value="">No accessible projects</option>';
-
+            if (!Array.isArray(data.projects) || data.projects.length === 0) {
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = "No accessible projects found";
+                projectSelect.appendChild(option);
                 projectStatus.textContent =
-                    "No accessible projects found.";
-
+                    "No PostHog projects are available for your account.";
+                selectedProjectId = null;
+                updateChatAvailability();
                 return;
             }
 
-            data.projects.forEach(project => {
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = "Choose a project...";
+            projectSelect.appendChild(placeholder);
 
+            data.projects.forEach((project) => {
                 const option = document.createElement("option");
-
-                option.value = project.project_id;
-
+                option.value = String(project.project_id);
                 option.textContent =
                     `${project.project_name} (${project.access_level})`;
-
-                option.dataset.projectName =
-                    project.project_name;
-
                 projectSelect.appendChild(option);
             });
 
             projectSelect.disabled = false;
+            projectStatus.textContent =
+                `${data.projects.length} accessible project(s) found. Select one to begin.`;
+        } catch (error) {
+            console.error("Project loading failed:", error);
+            projectSelect.replaceChildren();
 
-            updateSelectedProject();
+            const option = document.createElement("option");
+            option.value = "";
+            option.textContent = "Could not load projects";
+            projectSelect.appendChild(option);
 
             projectStatus.textContent =
-                `${data.projects.length} project(s) loaded.`;
+                error.message || "Unable to load projects. Refresh and try again.";
+            selectedProjectId = null;
+            updateChatAvailability();
+        }
+    }
 
+    projectSelect.addEventListener("change", () => {
+        selectedProjectId = projectSelect.value || null;
+        updateChatAvailability();
+
+        if (selectedProjectId) {
+            const selectedName =
+                projectSelect.options[projectSelect.selectedIndex].textContent;
+            projectStatus.textContent = `Selected: ${selectedName}`;
+            chatMessages.replaceChildren();
+            const welcome = document.createElement("div");
+            welcome.className = "text-muted";
+            welcome.textContent =
+                "Project selected. Ask a question to begin.";
+            chatMessages.appendChild(welcome);
+        }
+    });
+
+    chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+        if (!message || !selectedProjectId || isSending) {
+            return;
+        }
+
+        appendMessage("user", message);
+        messageInput.value = "";
+        isSending = true;
+        updateChatAvailability();
+
+        const pendingBubble = appendMessage("assistant", "Thinking...");
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    message: message,
+                    project_id: selectedProjectId
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Chat request failed.");
+            }
+
+            renderAssistantMarkdown(
+                pendingBubble,
+                data.message || "(no response)"
+            );
         } catch (error) {
-
-            console.error(error);
-
-            projectSelect.innerHTML =
-                '<option value="">Unable to load projects</option>';
-
-            projectStatus.textContent = error.message;
+            console.error("Chat request failed:", error);
+            pendingBubble.textContent =
+                `Error: ${error.message || "Unable to generate a response."}`;
+        } finally {
+            isSending = false;
+            updateChatAvailability();
+            messageInput.focus();
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
-    }
+    });
 
-    function updateSelectedProject() {
-
-        const option = projectSelect.selectedOptions[0];
-
-        if (option && selectedProject) {
-            selectedProject.textContent =
-                `${option.dataset.projectName} (ID: ${option.value})`;
+    messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            chatForm.requestSubmit();
         }
-    }
+    });
 
-    projectSelect.addEventListener(
-        "change",
-        updateSelectedProject
-    );
-
-    await loadProjects();
+    loadProjects();
 });
 </script>
-
+{% endif %}
 {% endblock %}

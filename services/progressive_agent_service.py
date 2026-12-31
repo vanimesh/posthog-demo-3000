@@ -272,58 +272,12 @@ def add_declarations(
     existing: dict[str, dict],
     new_declarations: list[dict],
 ) -> None:
-    """Add or replace Gemini function declarations by function name."""
 
     for declaration in new_declarations:
+
         function_name = declaration["name"]
+
         existing[function_name] = declaration
-
-
-def get_declaration_metrics(declarations: list[dict]) -> dict:
-    """Measure the declarations attached to the current Gemini request.
-
-    Character count is a lightweight size indicator, not a token count.
-    """
-    serialized = json.dumps(
-        declarations,
-        ensure_ascii=False,
-        separators=(",", ":"),
-        default=str,
-    )
-
-    tool_names = [
-        declaration.get("name", "<unnamed>")
-        for declaration in declarations
-    ]
-
-    schema_declaration_count = sum(
-        1
-        for name in tool_names
-        if name != "get_tool_schema"
-    )
-
-    per_declaration = []
-
-    for declaration in declarations:
-        declaration_serialized = json.dumps(
-            declaration,
-            ensure_ascii=False,
-            separators=(",", ":"),
-            default=str,
-        )
-
-        per_declaration.append({
-            "name": declaration.get("name", "<unnamed>"),
-            "characters": len(declaration_serialized),
-        })
-
-    return {
-        "declaration_count": len(declarations),
-        "schema_declaration_count": schema_declaration_count,
-        "declaration_characters": len(serialized),
-        "tool_names": tool_names,
-        "per_declaration": per_declaration,
-    }
 
 
 # ============================================================
@@ -458,13 +412,21 @@ def build_interaction_summary(
 # MAIN PROGRESSIVE AGENT
 # ============================================================
 
-async def ask_posthog_progressive(question: str) -> str:
+async def ask_posthog_progressive(question: str, project_id: int) -> str:
 
     if not isinstance(question, str) or not question.strip():
 
         raise ValueError(
             "Question must be a non-empty string."
         )
+
+    try:
+        project_id = int(project_id)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("A valid PostHog project ID is required.") from exc
+
+    if project_id <= 0:
+        raise ValueError("PostHog project ID must be a positive integer.")
 
     request_id = str(uuid.uuid4())[:8]
 
@@ -478,7 +440,7 @@ async def ask_posthog_progressive(question: str) -> str:
     schema_request_count = 0
     mcp_execution_count = 0
 
-    call_result_cache = {}
+    seen_calls = {}
 
     start_time = time.perf_counter()
 
@@ -491,7 +453,7 @@ async def ask_posthog_progressive(question: str) -> str:
         request_id,
     )
 
-    logger.info("User question: %s", question)
+    logger.info("User question: %s | Project ID: %s", question, project_id)
 
     print(f"\n[Agent] Request ID: {request_id}")
     print(f"[Agent] Diagnostic log: {LOG_FILE}")
@@ -502,7 +464,7 @@ async def ask_posthog_progressive(question: str) -> str:
         # STEP 1: GET CACHED REGISTRY
         # ----------------------------------------------------
 
-        registry = await get_tool_registry()
+        registry = await get_tool_registry(project_id=project_id)
 
         logger.info(
             "Registry loaded. Tool count=%s",
@@ -570,7 +532,7 @@ async def ask_posthog_progressive(question: str) -> str:
         # STEP 4: CONNECT TO MCP
         # ----------------------------------------------------
 
-        async with posthog_mcp_connection() as mcp_client:
+        async with posthog_mcp_connection(project_id) as mcp_client:
 
             # ------------------------------------------------
             # STEP 5: GEMINI ORCHESTRATION LOOP
@@ -619,41 +581,9 @@ async def ask_posthog_progressive(question: str) -> str:
                     active_declarations.values()
                 )
 
-                declaration_metrics = get_declaration_metrics(
-                    declarations
-                )
-
                 logger.info(
-                    "GEMINI DECLARATION METRICS | "
-                    "Round=%s | Total=%s | Schema declarations=%s | "
-                    "Characters=%s | Tools=%s",
-                    round_number,
-                    declaration_metrics["declaration_count"],
-                    declaration_metrics["schema_declaration_count"],
-                    declaration_metrics["declaration_characters"],
-                    declaration_metrics["tool_names"],
-                )
-
-                print(
-                    "[Declaration Metrics] "
-                    f"Total: {declaration_metrics['declaration_count']}, "
-                    f"Schema tools: "
-                    f"{declaration_metrics['schema_declaration_count']}, "
-                    f"Characters: "
-                    f"{declaration_metrics['declaration_characters']}"
-                )
-
-                print("[Declaration Size Breakdown]")
-                for item in declaration_metrics["per_declaration"]:
-                    print(
-                        f"  {item['name']}: "
-                        f"{item['characters']} characters"
-                    )
-
-                logger.info(
-                    "GEMINI DECLARATION SIZE BREAKDOWN | Round=%s | %s",
-                    round_number,
-                    declaration_metrics["per_declaration"],
+                    "Active Gemini declarations=%s",
+                    len(declarations),
                 )
 
                 gemini_start = time.perf_counter()
@@ -894,15 +824,14 @@ async def ask_posthog_progressive(question: str) -> str:
                             arguments,
                         )
 
-                        cached_call = call_result_cache.get(fingerprint)
-                        duplicate = cached_call is not None
+                        duplicate = fingerprint in seen_calls
 
                         if duplicate:
-                            previous_round = cached_call["round"]
-                            result = cached_call["result"]
+
+                            previous_round = seen_calls[fingerprint]
 
                             logger.warning(
-                                "DUPLICATE CALL CACHE HIT | "
+                                "DUPLICATE CALL DETECTED | "
                                 "Function=%s | Current round=%s | "
                                 "First round=%s",
                                 function_name,
@@ -911,20 +840,28 @@ async def ask_posthog_progressive(question: str) -> str:
                             )
 
                             print(
-                                "[Agent] Duplicate call detected. "
-                                "Reusing previously successful result."
+                                "[Agent Warning] Equivalent tool call "
+                                "detected. It will still execute."
                             )
 
-                        elif (
+                        else:
+
+                            seen_calls[fingerprint] = round_number
+
+                        if (
                             mcp_execution_count
                             >= MAX_MCP_EXECUTIONS
                         ):
+
                             result = {
                                 "success": False,
-                                "error": "MCP execution limit reached.",
+                                "error": (
+                                    "MCP execution limit reached."
+                                ),
                             }
 
                         elif function_name not in name_map:
+
                             result = {
                                 "success": False,
                                 "error": (
@@ -934,6 +871,7 @@ async def ask_posthog_progressive(question: str) -> str:
                             }
 
                         else:
+
                             print(
                                 f"Executing MCP tool: "
                                 f"{name_map[function_name]}"
@@ -942,20 +880,25 @@ async def ask_posthog_progressive(question: str) -> str:
                             mcp_start = time.perf_counter()
 
                             try:
+
                                 result = await execute_mcp_tool(
                                     mcp_client=mcp_client,
-                                    gemini_function_name=function_name,
+                                    gemini_function_name=(
+                                        function_name
+                                    ),
                                     arguments=arguments,
                                     name_map=name_map,
                                 )
 
                             except Exception:
+
                                 logger.exception(
                                     "MCP EXECUTION ERROR | "
                                     "Function=%s | Round=%s",
                                     function_name,
                                     round_number,
                                 )
+
                                 raise
 
                             mcp_duration = (
@@ -963,16 +906,6 @@ async def ask_posthog_progressive(question: str) -> str:
                             )
 
                             mcp_execution_count += 1
-
-                            # Cache only successful MCP results.
-                            if (
-                                isinstance(result, dict)
-                                and result.get("success") is True
-                            ):
-                                call_result_cache[fingerprint] = {
-                                    "round": round_number,
-                                    "result": result,
-                                }
 
                             logger.info(
                                 "MCP EXECUTION COMPLETE | "
@@ -985,12 +918,14 @@ async def ask_posthog_progressive(question: str) -> str:
                             )
 
                             log_json(
-                                f"MCP execution arguments: {function_name}",
+                                f"MCP execution arguments: "
+                                f"{function_name}",
                                 arguments,
                             )
 
                             log_json(
-                                f"MCP execution result: {function_name}",
+                                f"MCP execution result: "
+                                f"{function_name}",
                                 result,
                             )
 
@@ -1098,21 +1033,6 @@ async def ask_posthog_progressive(question: str) -> str:
             "input_tokens": total_prompt_tokens,
             "output_tokens": total_output_tokens,
             "reported_total_tokens": total_reported_tokens,
-            "last_declaration_count": (
-                declaration_metrics["declaration_count"]
-                if "declaration_metrics" in locals()
-                else 0
-            ),
-            "last_schema_declaration_count": (
-                declaration_metrics["schema_declaration_count"]
-                if "declaration_metrics" in locals()
-                else 0
-            ),
-            "last_declaration_characters": (
-                declaration_metrics["declaration_characters"]
-                if "declaration_metrics" in locals()
-                else 0
-            ),
             "elapsed_seconds": round(elapsed, 2),
             "completed_with_answer": answer is not None,
         }
@@ -1132,18 +1052,6 @@ async def ask_posthog_progressive(question: str) -> str:
         print("Total input tokens:", total_prompt_tokens)
         print("Total output tokens:", total_output_tokens)
         print("Reported total tokens:", total_reported_tokens)
-        print(
-            "Last declaration count:",
-            summary["last_declaration_count"],
-        )
-        print(
-            "Last schema declaration count:",
-            summary["last_schema_declaration_count"],
-        )
-        print(
-            "Last declaration characters:",
-            summary["last_declaration_characters"],
-        )
         print(f"Elapsed seconds: {elapsed:.2f}")
         print("Log file:", LOG_FILE)
         print("=" * 55)

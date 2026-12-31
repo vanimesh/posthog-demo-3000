@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chat{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>HogFlix Chat</h2>
+
+    <div class="card p-3 mb-4">
+        <label for="posthog-project" class="form-label">
+            Select PostHog Project
+        </label>
+
+        <select id="posthog-project"
+                class="form-select"
+                disabled>
+            <option value="">Loading projects...</option>
+        </select>
+
+        <div id="project-status" class="form-text mt-2">
+        </div>
+    </div>
+
+    <div id="chat-area">
+        {% if not chat_enabled %}
+            <div class="alert alert-warning">
+                Chat is disabled. Configure GEMINI_API_KEY
+                and GEMINI_MODEL in .env.
+            </div>
+        {% else %}
+            <p>
+                Selected project:
+                <span id="selected-project">None</span>
+            </p>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const projectSelect =
+        document.getElementById("posthog-project");
+
+    const projectStatus =
+        document.getElementById("project-status");
+
+    const selectedProject =
+        document.getElementById("selected-project");
+
+    async function loadProjects() {
+
+        projectStatus.textContent =
+            "Fetching your permitted projects...";
+
+        try {
+            const response = await fetch(
+                "/api/posthog/projects"
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.error || "Project loading failed"
+                );
+            }
+
+            projectSelect.innerHTML = "";
+
+            if (!data.projects || data.projects.length === 0) {
+                projectSelect.innerHTML =
+                    '<option value="">No accessible projects</option>';
+
+                projectStatus.textContent =
+                    "No accessible projects found.";
+
+                return;
+            }
+
+            data.projects.forEach(project => {
+
+                const option = document.createElement("option");
+
+                option.value = project.project_id;
+
+                option.textContent =
+                    `${project.project_name} (${project.access_level})`;
+
+                option.dataset.projectName =
+                    project.project_name;
+
+                projectSelect.appendChild(option);
+            });
+
+            projectSelect.disabled = false;
+
+            updateSelectedProject();
+
+            projectStatus.textContent =
+                `${data.projects.length} project(s) loaded.`;
+
+        } catch (error) {
+
+            console.error(error);
+
+            projectSelect.innerHTML =
+                '<option value="">Unable to load projects</option>';
+
+            projectStatus.textContent = error.message;
+        }
+    }
+
+    function updateSelectedProject() {
+
+        const option = projectSelect.selectedOptions[0];
+
+        if (option && selectedProject) {
+            selectedProject.textContent =
+                `${option.dataset.projectName} (ID: ${option.value})`;
+        }
+    }
+
+    projectSelect.addEventListener(
+        "change",
+        updateSelectedProject
+    );
+
+    await loadProjects();
+});
+</script>
+
+{% endblock %}
