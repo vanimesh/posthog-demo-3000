@@ -11,3 +11,4 @@ venv/
 .pytest_cache/
 logs/*.log
 logs/*.json
+logs/progressive_agent.log
