@@ -11,6 +11,11 @@ from flask_migrate import Migrate
 from flask_login import LoginManager, current_user, login_user, logout_user, login_required
 from flask_wtf.csrf import CSRFProtect
 from posthog import Posthog
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -34,7 +39,13 @@ login.login_view = 'login'
 # GeminiClient loads the project-root .env file. Keep this check lightweight
 # so the Flask app can still start when chat is not configured.
 chat_enabled = bool(os.getenv("GEMINI_API_KEY") and os.getenv("GEMINI_MODEL"))
+POSTHOG_API_BASE = "https://eu.posthog.com"
 
+POSTHOG_ORGANIZATION_ID = (
+    "01a2aacb-6089-0000-09ea-604f6dea880a"
+)
+
+PH_PERSONAL_API_KEY = os.getenv("PH_PERSONAL_API_KEY")
 @login.user_loader
 def load_user(id):
     return db.session.get(User, int(id))
@@ -281,8 +292,105 @@ def toc():
 def feature_flags():
     return render_template('feature_flags.html')
 
+
+def get_posthog_projects_for_email(email):
+    if not PH_PERSONAL_API_KEY:
+        raise RuntimeError("PH_PERSONAL_API_KEY is missing")
+
+    headers = {
+        "Authorization": f"Bearer {PH_PERSONAL_API_KEY}",
+        "Content-Type": "application/json",
+    }
+
+    with requests.Session() as client:
+        client.headers.update(headers)
+
+        # Find the organisation membership.
+        response = client.get(
+            f"{POSTHOG_API_BASE}/api/organizations/"
+            f"{POSTHOG_ORGANIZATION_ID}/members/",
+            params={"search": email, "limit": 100},
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        members = response.json().get("results", [])
+
+        matching_members = [
+            member for member in members
+            if member.get("user", {}).get("email", "").lower()
+            == email.lower()
+        ]
+
+        if not matching_members:
+            return []
+
+        if len(matching_members) != 1:
+            raise RuntimeError("Ambiguous PostHog membership")
+
+        membership_id = matching_members[0]["id"]
+
+        # Retrieve project access.
+        response = client.get(
+            f"{POSTHOG_API_BASE}/api/organizations/"
+            f"{POSTHOG_ORGANIZATION_ID}/members/project_access/",
+            timeout=30,
+        )
+        response.raise_for_status()
+
+        access_records = response.json().get("results", [])
+
+        matching_access = next(
+            (
+                item for item in access_records
+                if item.get("organization_membership_id")
+                == membership_id
+            ),
+            None,
+        )
+
+        if not matching_access:
+            return []
+
+        return [
+            {
+                "project_id": project["team_id"],
+                "project_name": project["team_name"],
+                "access_level": project["access_level"],
+            }
+            for project in matching_access.get("projects", [])
+        ]
+@app.route("/api/posthog/projects", methods=["GET"])
+@login_required
+def posthog_projects_api():
+    try:
+        projects = get_posthog_projects_for_email(
+            current_user.email
+        )
+
+        return jsonify({
+            "success": True,
+            "projects": projects,
+        })
+
+    except requests.RequestException:
+        app.logger.exception("PostHog API request failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Unable to retrieve PostHog projects."
+        }), 502
+
+    except Exception:
+        app.logger.exception("Project discovery failed")
+
+        return jsonify({
+            "success": False,
+            "error": "Project discovery failed."
+        }), 500
 # --- Chat routes ---
 @app.route('/chat', methods=['GET'])
+@login_required
 def chat_page():
     if not chat_enabled:
         return redirect(url_for('index'))
@@ -290,6 +398,7 @@ def chat_page():
 
 
 @app.route('/chat', methods=['POST'])
+@login_required
 @csrf.exempt
 def chat_api():
     if not chat_enabled:
